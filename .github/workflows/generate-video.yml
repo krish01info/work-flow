@@ -31,6 +31,8 @@ jobs:
   build-and-publish-reel:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      REEL_RENDERER: ${{ vars.REEL_RENDERER || 'v2' }}
     permissions:
       contents: write
 
@@ -57,7 +59,14 @@ jobs:
           pip install --upgrade pip
           pip install --prefer-binary -r requirements.txt
 
+      - name: Check V2 dependencies and story planning
+        if: env.REEL_RENDERER == 'v2'
+        run: |
+          python -m pip install --only-binary=:all: "Pillow>=11.3,<14"
+          python -B tests/test_v2_pipeline.py
+
       - name: Confirm mood clips exist
+        if: env.REEL_RENDERER == 'clips'
         run: |
           python - <<'EOF'
           import json, pathlib, sys
@@ -75,9 +84,14 @@ jobs:
           EOF
 
       - name: Validate inputs
+        env:
+          MODE: ${{ github.event.inputs.mode || 'auto' }}
+          AID: ${{ github.event.inputs.audio_id || '' }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'auto' }}"
-          AID="${{ github.event.inputs.audio_id || '' }}"
+          if [[ "$REEL_RENDERER" != "clips" && "$REEL_RENDERER" != "v2" ]]; then
+            echo "::error::REEL_RENDERER must be clips or v2"
+            exit 1
+          fi
           echo "Selection mode : $MODE"
           echo "Audio ID given : $([ -n "$AID" ] && echo 'yes' || echo 'no')"
           if [[ "$MODE" == "manual" && -z "$AID" ]]; then
@@ -87,6 +101,9 @@ jobs:
 
       - name: Run Reel Builder
         env:
+          # Use the free router by default. Keep the key out of clip mode.
+          OPENROUTER_API_KEY: ${{ env.REEL_RENDERER == 'v2' && vars.V2_USE_OPENROUTER != 'false' && secrets.OPENROUTER_API_KEY || '' }}
+          V2_USE_OPENROUTER: ${{ vars.V2_USE_OPENROUTER || 'true' }}
           # Instagram / Meta
           INSTAGRAM_USER_ID:      ${{ secrets.INSTAGRAM_USER_ID }}
           META_ACCESS_TOKEN:      ${{ secrets.META_ACCESS_TOKEN }}
@@ -123,6 +140,11 @@ jobs:
           echo "Running commit: $(git rev-parse HEAD)"
           python -m py_compile reelbuilder.py
           python -u reelbuilder.py
+
+      - name: Compare 24-hour and 72-hour Reel performance
+        if: always()
+        continue-on-error: true
+        run: python reel_report.py
 
       - name: Upload final reel as artifact (backup / debug)
         if: always()

@@ -1,12 +1,11 @@
-"""Asset video + trending song workflow.
+"""YouTube Shorts workflow.
 
-Takes the local asset video, fetches the #1 trending song from iTunes charts,
-downloads it via yt-dlp, extracts the chorus (highest-energy segment), and
-overlays it starting at 5 seconds into the video. Uploads to YouTube + Drive.
+Fetches trending royalty-free song via yt-dlp, assembles a vertical
+1080x1920 video with karaoke captions, and uploads to YouTube as a Short.
 
-No TTS, no script, no captions — just the raw asset video with trending music.
+IMPORTANT: Title always includes #Shorts so YouTube classifies it correctly.
 
-Run:  myenv/Scripts/python.exe asset_video_workflow.py
+Run:  python doc/reference/youtube_workflow.py
 """
 
 import functools
@@ -54,7 +53,7 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-BASE_DIR       = Path(__file__).resolve().parent
+BASE_DIR       = Path(__file__).resolve().parents[2]
 ASSET_VIDEO    = BASE_DIR / "assets" / "the_transition_i_n_between_is.mp4"
 AUDIO_DIR      = BASE_DIR / "output_audio"
 FINAL_DIR      = BASE_DIR / "output_final_video"
@@ -62,6 +61,9 @@ FONT_PATH      = BASE_DIR / "assets" / "Roboto-Bold.ttf"
 USED_SONGS_DB    = BASE_DIR / "assets" / "used_songs.json"
 CAPTION_FONT_URL = "https://fonts.gstatic.com/s/anton/v25/1Ptgg87LROyAm0K08i4gS7lu.woff2"
 CAPTION_FONT_PATH = BASE_DIR / "assets" / "Anton-Regular.ttf"
+# Written by youtube_workflow after a successful download so instagram_workflow
+# can reuse the same audio without a second yt-dlp call.
+SHARED_AUDIO_MANIFEST = BASE_DIR / "output_audio" / ".shared_audio_manifest.json"
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -104,9 +106,6 @@ REQUIRED_ENV_VARS = [
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "YOUTUBE_REFRESH_TOKEN",
-    "DRIVE_REFRESH_TOKEN",
-    "INSTAGRAM_ACCOUNT_ID",
-    "INSTAGRAM_ACCESS_TOKEN",
 ]
 
 
@@ -139,9 +138,6 @@ class VideoState(TypedDict):
     caption_words:            list  # timed word list from whisper
     final_video_path:         str
     youtube_url:              str
-    drive_url:                str
-    drive_file_id:            str
-    instagram_url:            str
 
 
 # ---------------------------------------------------------------------------
@@ -748,11 +744,10 @@ def transcribe_music(state: VideoState) -> VideoState:
     words.sort(key=lambda word: word["start"])
 
     if not words:
-        raise RuntimeError(
-            "No lyric captions were detected. The selected track may be "
-            "instrumental. Upload aborted rather than publishing without "
-            "captions."
-        )
+        # Instrumental track — no lyrics detected. Upload will proceed without
+        # karaoke captions. The music badge still appears on the video.
+        print("[transcribe_music] no lyrics detected (instrumental track) — skipping captions")
+
 
     state["caption_words"] = words
     print(f"[transcribe_music] {len(words)} caption words ready")
@@ -806,7 +801,7 @@ def assemble_video(state: VideoState) -> VideoState:
     metadata = prepare_music_for_render(state)
     words = state.get("caption_words", [])
     if not words:
-        raise RuntimeError("Captions are missing. Upload aborted.")
+        print("[assemble_video] no captions — rendering video without lyric overlay")
 
     FINAL_DIR.mkdir(parents=True, exist_ok=True)
     destination = FINAL_DIR / "asset_final_video.mp4"
@@ -902,7 +897,8 @@ def assemble_video(state: VideoState) -> VideoState:
             caption_count += 1
 
         if caption_count == 0:
-            raise RuntimeError("No captions fit the video timeline.")
+            print("[assemble_video] no captions rendered — video will have no lyric overlay")
+
 
         badges = _render_attribution_badge(
             visual,
@@ -978,6 +974,25 @@ def assemble_video(state: VideoState) -> VideoState:
         metadata["source"],
     )
 
+    # Write shared manifest so instagram_workflow can reuse this audio
+    # without a second yt-dlp download (avoids bot-block on GitHub runners).
+    try:
+        manifest = {
+            "music_path":             state["music_path"],
+            "music_attribution":      state.get("music_attribution", ""),
+            "music_metadata":         state.get("music_metadata", {}),
+            "trending_song_title":    state.get("trending_song_title", ""),
+            "trending_song_artist":   state.get("trending_song_artist", ""),
+            "audio_library_video_id": state.get("audio_library_video_id", ""),
+            "caption_words":          state.get("caption_words", []),
+        }
+        SHARED_AUDIO_MANIFEST.write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8"
+        )
+        print(f"[assemble_video] shared manifest written -> {SHARED_AUDIO_MANIFEST}")
+    except Exception as exc:
+        print(f"[assemble_video] could not write shared manifest: {exc}")
+
     print(f"[assemble_video] validated output: {destination}")
     return state
 
@@ -1023,15 +1038,16 @@ def upload_to_youtube(state: VideoState) -> VideoState:
                credentials=_get_credentials(
                    "https://www.googleapis.com/auth/youtube.upload"))
     # Use a generic title — song name in title triggers Content ID copyright blocks
+    # #Shorts MUST be in the title — YouTube uses this as a Short classification signal
     generic_titles = [
-        "This transition hits different 🔥",
-        "POV: you found this 👀 #shorts",
-        "Wait for it... 🤯 #viral",
-        "The vibe is immaculate ✨ #shorts",
-        "Not me watching this 10 times 🔄",
-        "This one goes hard 🎵 #shorts",
-        "The transition that broke the internet 🔥",
-        "Stop scrolling ✋ #shorts #viral",
+        "This transition hits different 🔥 #Shorts",
+        "POV: you found this 👀 #Shorts #viral",
+        "Wait for it... 🤯 #Shorts #viral",
+        "The vibe is immaculate ✨ #Shorts",
+        "Not me watching this 10 times 🔄 #Shorts",
+        "This one goes hard 🎵 #Shorts",
+        "The transition that broke the internet 🔥 #Shorts",
+        "Stop scrolling ✋ #Shorts #viral",
     ]
     import random as _random
     title = _random.choice(generic_titles)
@@ -1060,143 +1076,6 @@ def upload_to_youtube(state: VideoState) -> VideoState:
     return state
 
 
-# ---------------------------------------------------------------------------
-# Node 5 — upload_to_drive
-# ---------------------------------------------------------------------------
-def upload_to_drive(state: VideoState) -> VideoState:
-    drive = build("drive", "v3",
-                  credentials=_get_credentials(
-                      "https://www.googleapis.com/auth/drive.file"))
-    request = drive.files().create(
-        body={"name": Path(state["final_video_path"]).name},
-        media_body=MediaFileUpload(
-            state["final_video_path"],
-            chunksize=4 * 1024 * 1024, resumable=True,
-        ),
-        fields="id,webViewLink",
-    )
-    res = _run_resumable_upload(request, "drive")
-    file_id = res["id"]
-    state["drive_file_id"] = file_id
-    state["drive_url"]     = res["webViewLink"]
-    print(f"[upload_to_drive] {state['drive_url']} (file_id: {file_id})")
-
-    # Grant public read permission so Meta Graph API can fetch the direct video stream
-    try:
-        drive.permissions().create(
-            fileId=file_id,
-            body={"role": "reader", "type": "anyone"},
-        ).execute()
-    except Exception as exc:
-        print(f"[upload_to_drive] permission notice: {exc}")
-
-    return state
-
-
-# ---------------------------------------------------------------------------
-# Node 6 — upload_to_instagram (Reels via Meta Graph API)
-# ---------------------------------------------------------------------------
-def upload_to_instagram(state: VideoState) -> VideoState:
-    ig_account_id   = os.getenv("INSTAGRAM_ACCOUNT_ID")
-    ig_access_token = os.getenv("INSTAGRAM_ACCESS_TOKEN")
-    drive_file_id   = state.get("drive_file_id", "")
-
-    if not ig_account_id or not ig_access_token:
-        raise OSError(
-            "Instagram credentials are required: set INSTAGRAM_ACCOUNT_ID and "
-            "INSTAGRAM_ACCESS_TOKEN."
-        )
-
-    if not drive_file_id:
-        raise RuntimeError("Drive video is required before the Instagram upload.")
-
-    ig_captions = [
-        "This transition hits different 🔥 #reels #viral #trending #explore #fyp",
-        "Wait for the beat drop 👀 #reels #viral #transition #fyp #explorepage",
-        "POV: you found the perfect vibe ✨ #reels #viral #explore #trending",
-        "Stop scrolling ✋ #reels #viral #trending #explore #fyp",
-    ]
-    caption = random.choice(ig_captions)
-
-    # Read validated music metadata built by fetch_trending_song + validate_music_license
-    music_meta  = state.get("music_metadata", {})
-    song_title  = music_meta.get("title", "")
-    song_artist = music_meta.get("artist", "")
-    audio_name  = f"{song_title} - {song_artist}" if song_title else ""
-
-    # Attribution fallback: always append track credit to caption text
-    attribution = state.get("music_attribution", "")
-    if attribution:
-        caption += f"\n\n{attribution}"
-    elif song_title:
-        caption += f"\n\nAudio: {song_title} - {song_artist}"
-
-    # Google Drive high-speed CDN direct video stream URL
-    video_url = f"https://drive.usercontent.google.com/download?id={drive_file_id}&export=download"
-
-    print("[upload_to_instagram] initializing Reel container via Meta Graph API ...")
-    try:
-        init_url = f"https://graph.facebook.com/v20.0/{ig_account_id}/media"
-
-        # Build upload payload
-        # audio_name → sets Instagram's native ♫ {audio_name} tag shown under profile name
-        ig_payload: dict = {
-            "media_type":    "REELS",
-            "video_url":     video_url,
-            "caption":       caption,
-            "share_to_feed": True,
-            "access_token":  ig_access_token,
-        }
-        if audio_name:
-            ig_payload["audio_name"] = audio_name
-            print(f"[upload_to_instagram] audio_name → {audio_name!r}")
-
-        init_res = requests.post(init_url, data=ig_payload, timeout=30).json()
-
-        if "id" not in init_res:
-            raise RuntimeError(f"Instagram container initialization failed: {init_res}")
-
-        container_id = init_res["id"]
-        print(f"[upload_to_instagram] container created: {container_id}, waiting for processing ...")
-
-        status_url = f"https://graph.facebook.com/v20.0/{container_id}"
-        for i in range(1, 30):
-            time.sleep(5)
-            stat = requests.get(status_url, params={
-                "fields": "status_code,status",
-                "access_token": ig_access_token,
-            }, timeout=15).json()
-            code = stat.get("status_code")
-            if code == "FINISHED":
-                print("[upload_to_instagram] video processing finished!")
-                break
-            elif code == "ERROR":
-                raise RuntimeError(f"Instagram container processing failed: {stat}")
-            print(f"[upload_to_instagram] processing: {code} ...")
-        else:
-            raise TimeoutError("Instagram container processing timed out")
-
-        # Publish the Reel
-        pub_url = f"https://graph.facebook.com/v20.0/{ig_account_id}/media_publish"
-        pub_res = requests.post(pub_url, data={
-            "creation_id": container_id,
-            "access_token": ig_access_token,
-        }, timeout=30).json()
-
-        if "id" in pub_res:
-            post_id = pub_res["id"]
-            media_info = requests.get(f"https://graph.facebook.com/v20.0/{post_id}", params={
-                "fields": "permalink",
-                "access_token": ig_access_token,
-            }, timeout=15).json()
-            ig_url = media_info.get("permalink", f"https://www.instagram.com/reel/{post_id}/")
-            state["instagram_url"] = ig_url
-            print(f"[upload_to_instagram] Reel published! {ig_url}")
-            return state
-        raise RuntimeError(f"Instagram Reel publishing failed: {pub_res}")
-
-    except Exception as exc:
-        raise RuntimeError(f"Instagram upload failed: {exc}") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -1208,8 +1087,6 @@ _NODES = [
     ("transcribe_music",        transcribe_music),
     ("assemble_video",          assemble_video),
     ("upload_to_youtube",       upload_to_youtube),
-    ("upload_to_drive",         upload_to_drive),
-    ("upload_to_instagram",     upload_to_instagram),
 ]
 
 graph = StateGraph(VideoState)
@@ -1239,11 +1116,8 @@ if __name__ == "__main__":
         "caption_words":          [],
         "final_video_path":       "",
         "youtube_url":            "",
-        "drive_url":              "",
-        "drive_file_id":          "",
-        "instagram_url":          "",
     })
     print("\n--- DONE ---")
     for key in ("trending_song_title", "trending_song_artist",
-                "final_video_path", "youtube_url", "drive_url", "instagram_url"):
+                "final_video_path", "youtube_url"):
         print(f"  {key}: {result.get(key, '')}")

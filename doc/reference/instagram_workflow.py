@@ -4,7 +4,7 @@ Fetches trending royalty-free song via yt-dlp, assembles a vertical
 1080x1920 video with karaoke captions, uploads to Google Drive (for hosting),
 then publishes as an Instagram Reel via the Meta Graph API.
 
-Run:  python instagram_workflow.py
+Run:  python doc/reference/instagram_workflow.py
 """
 
 import functools
@@ -52,7 +52,7 @@ if sys.stderr and hasattr(sys.stderr, "reconfigure"):
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-BASE_DIR       = Path(__file__).resolve().parent
+BASE_DIR       = Path(__file__).resolve().parents[2]
 ASSET_VIDEO    = BASE_DIR / "assets" / "the_transition_i_n_between_is.mp4"
 AUDIO_DIR      = BASE_DIR / "output_audio"
 FINAL_DIR      = BASE_DIR / "output_final_video"

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-import asset_video_workflow as workflow
-from asset_video_workflow import prepare_music_for_render
+from doc.reference import asset_video_workflow as workflow
+from doc.reference.asset_video_workflow import prepare_music_for_render
 
 
 def rejected_music_state(path: str = "output_audio/untrusted.mp3") -> dict:

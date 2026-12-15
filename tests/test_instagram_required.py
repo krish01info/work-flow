@@ -1,6 +1,6 @@
 import pytest
 
-import asset_video_workflow as workflow
+from doc.reference import asset_video_workflow as workflow
 
 
 def test_instagram_upload_requires_credentials(monkeypatch):

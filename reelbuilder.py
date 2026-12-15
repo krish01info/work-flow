@@ -7,7 +7,7 @@ import math
 import random
 import shutil
 import subprocess
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TypedDict, Optional, Dict, Any, List
 
@@ -34,6 +34,7 @@ META_ACCESS_TOKEN = os.getenv("META_ACCESS_TOKEN")
 
 ASSET_VIDEO = os.getenv("ASSET_VIDEO", "asset.mp4")
 OUTPUT_VIDEO = os.getenv("OUTPUT_VIDEO", "final_reel.mp4")
+REEL_RENDERER = os.getenv("REEL_RENDERER", "clips").strip().lower()
 
 CAPTION = os.getenv("INSTAGRAM_CAPTION", "")
 
@@ -157,8 +158,8 @@ SON_CROP_X1 = float(os.getenv("SON_CROP_X1", "0.80"))
 
 # ── Mood clips ──
 # One clip per song mood (sad / love / hype / party / unknown), each with
-# its own timings, framing and cover frame. Moods without a clip use the
-# manifest's "fallback" mood. Without a manifest, ASSET_VIDEO and the
+# its own timings, framing and cover frame. Unknown songs rotate through
+# available clips. Without a manifest, ASSET_VIDEO and the
 # settings above are used as the only clip.
 CLIPS_MANIFEST = Path(os.getenv("CLIPS_MANIFEST", "assets/clips/clips.json"))
 
@@ -207,6 +208,15 @@ def validate_environment():
             + "\n".join(f"  - {x}" for x in missing)
         )
 
+    if REEL_RENDERER == "v2":
+        for binary in ("ffmpeg", "ffprobe"):
+            if not shutil.which(binary):
+                raise RuntimeError(f"V2 requires {binary}")
+        if not Path("assets/Anton-Regular.ttf").is_file():
+            raise FileNotFoundError("V2 requires assets/Anton-Regular.ttf")
+        return
+    if REEL_RENDERER != "clips":
+        raise ValueError("REEL_RENDERER must be clips or v2")
     missing_clips = [
         c["file"] for c in load_clips()["clips"]
         if not Path(c["file"]).exists()
@@ -240,6 +250,7 @@ class ReelState(TypedDict, total=False):
 
     container_id: str
     media_id: str
+    published_at: str
 
     caption: str
     caption_hook: str
@@ -255,6 +266,7 @@ class ReelState(TypedDict, total=False):
 
     song_mood:           str     # sad | love | hype | party | devotional | unknown
     clip:                Dict[str, Any]   # manifest entry chosen by choose_clip
+    v2_story:            Dict[str, Any]   # only present for a rendered V2 story
     first_comment:       str     # question commented after publish
 
 
@@ -506,26 +518,39 @@ def save_history(history: dict) -> None:
     tmp.replace(MUSIC_HISTORY_PATH)
 
 
-def _needs_snapshot(record: dict, now: datetime) -> bool:
-    """True iff this Reel is ≥24 h old and has no frozen 24 h snapshot yet."""
-    if record.get("snapshot_24h") is not None:
-        return False
-    published = record.get("published_at", "")
-    if not published:
-        return False
+def _snapshot_age_hours(record: dict, now: datetime) -> Optional[float]:
+    """Compare timezone-aware timestamps in UTC, treating naive ones as UTC."""
+    published = record.get("published_at")
+    if not isinstance(published, str):
+        return None
     try:
-        pub_dt = datetime.fromisoformat(
-            published.replace("Z", "+00:00")
-        ).replace(tzinfo=None)
-        return (now - pub_dt) >= timedelta(hours=24)
+        pub_dt = datetime.fromisoformat(published.replace("Z", "+00:00"))
     except ValueError:
-        return False
+        return None
+    if pub_dt.tzinfo is None:
+        pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    return (now - pub_dt).total_seconds() / 3600
+
+
+def _snapshot_target(record: dict, age_hours: Optional[float]) -> Optional[int]:
+    # Daily runs collect insights before publishing, often minutes early.
+    # Lifetime counts cannot reconstruct a missed window. Stop after day five.
+    if age_hours is None or not 23 <= age_hours < 120 or not record.get("reel_id"):
+        return None
+    target = 24 if age_hours < 71 else 72
+    key = f"snapshot_{target}h"
+    if record.get(key) is not None or (record.get(f"{key}_failures") or 0) >= 3:
+        return None
+    return target
 
 
 # Meta replaced the Reels "plays" metric with "views". Asking for a metric
 # the API version doesn't support fails the *whole* request, so we try the
 # batch first and fall back to one metric at a time.
 _INSIGHT_METRICS = ["views", "reach", "likes", "comments", "shares", "saved"]
+_WATCH_METRICS = ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"]
 
 
 def _parse_insights(result: dict) -> Dict[str, Any]:
@@ -552,8 +577,8 @@ def _fetch_insights(reel_id: str) -> dict:
             f"/{reel_id}/insights",
             {**params, "metric": ",".join(_INSIGHT_METRICS)},
         ))
-    except RuntimeError as exc:
-        print(f"  [INSIGHTS] batch request failed, trying per metric: {exc}")
+    except RuntimeError:
+        print("  [INSIGHTS] batch request failed, trying per metric")
         data = {}
         for metric in _INSIGHT_METRICS + ["plays"]:
             try:
@@ -564,8 +589,25 @@ def _fetch_insights(reel_id: str) -> dict:
             except RuntimeError:
                 print(f"  [INSIGHTS] metric '{metric}' not available")
 
-    if not data:
+    if not any(data.get(k) is not None for k in _INSIGHT_METRICS + ["plays", "saved_count"]):
         raise RuntimeError(f"No insights metrics returned for reel {reel_id}")
+
+    # Optional metrics are in milliseconds. Never lose core counts when
+    # watch metrics are unavailable on an account or API version.
+    try:
+        data.update(_parse_insights(graph_get(
+            f"/{reel_id}/insights", {**params, "metric": ",".join(_WATCH_METRICS)},
+        )))
+    except RuntimeError:
+        for metric in _WATCH_METRICS:
+            try:
+                data.update(_parse_insights(graph_get(
+                    f"/{reel_id}/insights", {**params, "metric": metric},
+                )))
+            except (RuntimeError, requests.RequestException):
+                print(f"  [INSIGHTS] metric '{metric}' not available")
+    except requests.RequestException:
+        print("  [INSIGHTS] watch time request failed")
 
     views = data.get("views") if data.get("views") is not None else data.get("plays")
     return {
@@ -575,7 +617,8 @@ def _fetch_insights(reel_id: str) -> dict:
         "likes":    data.get("likes"),
         "comments": data.get("comments"),
         "shares":   data.get("shares"),
-        "saved":    data.get("saved") or data.get("saved_count"),
+        "saved":    data.get("saved") if data.get("saved") is not None else data.get("saved_count"),
+        **{metric: data.get(metric) for metric in _WATCH_METRICS},
     }
 
 
@@ -869,56 +912,59 @@ def _chart_score(track: dict, chart_index: dict) -> tuple:
     return 1.0 - 0.7 * (hit["rank"] - 1) / max(hit["size"] - 1, 1), hit
 
 
-# Song mood picks the clip the reel uses (see choose_clip). Checked in the
-# order of _MOOD_ORDER; anything unmatched is "unknown". Devotional songs
-# get their own bucket so they never land on a meme clip.
+# Song mood picks the clip (see choose_clip). Devotional cues take priority,
+# followed by explicit heartbreak cues, metadata and then other title clues.
 _MOOD_ORDER = ("devotional", "sad", "love", "hype", "party")
+_HEARTBREAK_WORDS = {
+    "heartbreak", "heartbroken", "breakup", "bewafa", "bewafai", "judaai",
+    "judai", "toota", "tuta", "toot", "टूटा", "बेवफा", "जुदाई",
+}
 _MOOD_TAGS = {
     "devotional": {"devotional", "bhakti", "bhajan", "aarti", "spiritual", "gospel"},
     "sad": {
         "sad", "emo", "melancholy", "melancholic", "depressing", "heartbreak",
         "heartbroken", "breakup", "emotional", "lonely", "crying", "sad songs",
-        "slowed", "slowed and reverb", "sadcore", "midwest emo", "dark",
-        "mellow", "ghazal", "sufi",
+        "sadcore", "midwest emo",
     },
     "love": {
         "love", "romantic", "love songs", "romance", "bollywood romantic",
-        "ballad", "soft", "chill", "lofi", "lo-fi", "acoustic", "indie",
+        "love song",
     },
     "hype": {
         "phonk", "drift phonk", "trap", "drill", "rage", "hip-hop", "rap",
         "hip-hop/rap", "punjabi pop",
     },
     "party": {
-        "party", "dance", "edm", "house", "club", "bhojpuri", "folk",
-        "children's music", "holiday",
+        "party", "dance", "edm", "house", "club", "dance pop", "dance-pop",
     },
 }
 _MOOD_WORDS = {
     "devotional": {
         "bhajan", "aarti", "chalisa", "mantra", "bhakti", "stuti", "vandana",
         "katha", "chhath", "chhathi", "maiya", "laxmi", "lakshmi",
+        "भजन", "आरती", "भक्ति", "चालीसा", "छठ",
     },
     "sad": {
         # English
-        "sad", "cry", "crying", "tears", "alone", "lonely", "miss", "goodbye",
+        "sad", "cry", "crying", "tears", "alone", "lonely", "goodbye",
         "broken", "hurt", "pain", "lost", "without", "gone", "empty", "sorry",
-        "heartbreak", "over", "die", "dying", "ghost", "cold",
+        "die", "dying", "ghost", "cold",
         # Hindi / Urdu / Punjabi (romanised)
-        "tanha", "tanhai", "judaai", "judai", "bewafa", "yaad", "yaadein",
+        "tanha", "tanhai", "yaad", "yaadein", "दर्द", "आँसू",
         "dard", "aansu", "rona", "tadap", "bichad", "bichhad", "alvida",
-        "khamoshi", "adhura", "adhoore", "toota", "tuta", "toot", "barbaad", "gham",
+        "khamoshi", "adhura", "adhoore", "barbaad", "gham",
         "akela", "door", "dooriyan", "kho", "bekhayali", "kabira", "channa",
     },
     "love": {
         "love", "lover", "baby", "heart", "kiss", "eyes", "darling",
         "ishq", "pyaar", "pyar", "mohabbat", "dil", "jaan", "tera", "teri",
         "sajna", "mahiya", "raanjhana", "humsafar", "tum", "kesariya",
+        "इश्क", "इश्क़", "प्यार", "मोहब्बत",
     },
-    "hype": {"villain", "phonk", "rage", "war", "demon", "gangsta", "bad"},
+    "hype": {"villain", "phonk", "rage", "war", "demon", "gangsta", "workout", "gym"},
     "party": {
         "party", "dance", "nachna", "nacho", "thumka", "daru", "sharaab",
-        "bhojpuri", "holi", "dj",
+        "holi", "dj", "naacho", "nach", "नाच", "पार्टी",
     },
 }
 # Every mood has a clip (moods without one use the fallback clip), so mood
@@ -930,16 +976,28 @@ _MOOD_SCORE = {
 }
 
 
+def _mood_labels(values) -> set[str]:
+    if isinstance(values, str):
+        values = [values]
+    if not isinstance(values, (list, tuple, set)):
+        return set()
+    return {v.strip().lower() for v in values if isinstance(v, str)}
+
+
 def _song_mood(track: dict, chart_hit: Optional[dict] = None) -> str:
-    tags = {
-        t.lower().strip()
-        for t in ((track.get("_lastfm") or {}).get("tags") or [])
-    }
-    tags |= {g.lower() for g in ((chart_hit or {}).get("genres") or [])}
+    lastfm = track.get("_lastfm") or {}
+    tags = _mood_labels(lastfm.get("tags") if isinstance(lastfm, dict) else None)
+    tags |= _mood_labels((chart_hit or {}).get("genres"))
+    title = track.get("title") or track.get("name") or ""
+    # Preserve Devanagari vowel signs and treat punctuation as a word break.
+    words = set(re.findall(r"[a-z]+|[\u0900-\u0963]+", str(title).lower()))
+    if tags & _MOOD_TAGS["devotional"] or words & _MOOD_WORDS["devotional"]:
+        return "devotional"
+    if words & _HEARTBREAK_WORDS:
+        return "sad"
     for mood in _MOOD_ORDER:
         if tags & _MOOD_TAGS[mood]:
             return mood
-    words = set(_normalise(track.get("title") or track.get("name") or "").split())
     for mood in _MOOD_ORDER:
         if words & _MOOD_WORDS[mood]:
             return mood
@@ -1032,65 +1090,50 @@ def _score_candidate(
 
 # ============================================================
 # NODE 0
-# SNAPSHOT MATURE REELS (≥24 h, one-time, never overwrite)
+# SNAPSHOT MATURE REELS (24 h and 72 h, never overwrite)
 # ============================================================
 
 def snapshot_mature_reels(state: ReelState) -> ReelState:
-    """
-    For every Reel that has reached ≥24 h old and has no frozen snapshot yet,
-    fetch its Meta Insights and lock the snapshot permanently.
-    Non-fatal: failures are logged and retried on the next run.
-    """
+    """Freeze at most one observation per Reel in its current age window."""
     print("\n=== SNAPSHOT MATURE REELS ===")
 
-    history       = load_history()
-    now           = datetime.utcnow()
-    snapped       = 0
-    too_young     = 0
-    already_done  = 0
+    history = load_history()
+    snapped = failed = 0
 
     for record in history.get("reels", []):
-        if record.get("snapshot_24h") is not None:
-            already_done += 1
+        age = _snapshot_age_hours(record, datetime.utcnow())
+        target = _snapshot_target(record, age)
+        if target is None:
             continue
 
-        if not _needs_snapshot(record, now):
-            too_young += 1
-            continue
-
-        reel_id = record.get("reel_id", "")
-        title   = record.get("title", "")
-
+        reel_id = record["reel_id"]
+        failures = f"snapshot_{target}h_failures"
         try:
             insights = _fetch_insights(reel_id)
-            record["snapshot_24h"] = {
-                "fetched_at": now.isoformat() + "Z",
-                "views":      insights.get("views"),
-                "plays":      insights.get("plays"),
-                "reach":      insights.get("reach"),
-                "likes":      insights.get("likes"),
-                "comments":   insights.get("comments"),
-                "shares":     insights.get("shares"),
-                "saved":      insights.get("saved"),
-            }
-            snapped += 1
-            print(
-                f"  [SNAPPED] '{title}' reel={reel_id}"
-                f"  views={insights.get('views')}"
-                f"  reach={insights.get('reach')}"
-                f"  likes={insights.get('likes')}"
-                f"  [LOCKED FOREVER]"
-            )
         except Exception as exc:
-            # Non-fatal — try again next run (snapshot_24h stays None)
-            print(f"  [WARNING] Could not snapshot reel {reel_id}: {exc}")
+            failed += 1
+            record[failures] = (record.get(failures) or 0) + 1
+            print(f"  [WARNING] Snapshot {target}h failed for reel {reel_id}: {type(exc).__name__}")
+            continue
 
-    save_history(history)
-    print(
-        f"  Snapshotted: {snapped}"
-        f"  | Too young: {too_young}"
-        f"  | Already done: {already_done}"
-    )
+        # Recheck after the request in case it crossed a window boundary.
+        fetched = datetime.utcnow()
+        age = _snapshot_age_hours(record, fetched)
+        target = _snapshot_target(record, age)
+        if target is None:
+            continue
+        record[f"snapshot_{target}h"] = {
+            **insights,
+            "fetched_at": fetched.isoformat() + "Z",
+            "age_hours": age,
+            "delayed": age > target + 6,
+        }
+        snapped += 1
+        print(f"  [SNAPPED] reel={reel_id} target={target}h age={age:.2f}h views={insights.get('views')}")
+
+    if snapped or failed:
+        save_history(history)
+    print(f"  Snapshotted: {snapped} | Failed: {failed}")
     return state   # ReelState is unchanged — pure side-effect node
 
 
@@ -1444,25 +1487,33 @@ def load_clips() -> dict:
 
 def choose_clip(state: ReelState) -> ReelState:
     """
-    Pick the clip for the song's mood. Moods without a clip use the
-    fallback mood's clip. With several clips for one mood, the one used
-    least recently wins, so every version gets its turn.
+    Prefer matching clips, rotating least recently used first. Unknown
+    songs rotate across the library until dedicated clips are available.
     """
     print("\n=== CHOOSE CLIP ===")
 
     manifest = load_clips()
-    clips    = manifest["clips"]
-    mood     = state.get("song_mood") or "unknown"
+    clips    = manifest.get("clips")
+    if not clips:
+        raise ValueError("Clip manifest must contain at least one clip.")
+    mood = state.get("song_mood")
+    if mood not in _MOOD_ORDER:
+        mood = "unknown"
 
     pool = [c for c in clips if c["mood"] == mood]
-    if not pool:
+    if not pool and mood == "unknown":
+        pool = [c for c in clips if c["mood"] in _MOOD_ORDER and c["mood"] != "devotional"]
+        if not pool:
+            raise ValueError("No suitable clips for an unknown song mood.")
+        print("  Unknown song mood — rotating available visuals.")
+    elif not pool:
         fallback = manifest.get("fallback", "sad")
         pool = [c for c in clips if c["mood"] == fallback] or clips
         print(f"  No clip for mood '{mood}' — using the '{fallback}' clip.")
 
     last_used = {
         r["clip"]: i
-        for i, r in enumerate(load_history().get("reels", []))
+        for i, r in enumerate(load_history().get("reels") or [])
         if r.get("clip")
     }
     clip = min(pool, key=lambda c: last_used.get(c["name"], -1))
@@ -1488,6 +1539,12 @@ def choose_clip(state: ReelState) -> ReelState:
 # Hooks follow the clip on screen, so the happy clips never get a
 # "he's not winning" caption.
 _CAPTION_HOOKS = {
+    "unknown": [
+        "what's on repeat today? 🎧",
+        "one more listen 🎶",
+        "headphones on 🎧",
+        "today's soundtrack 🎵",
+    ],
     "sad": [
         "are ya winning, son? 🎧",
         "dad: are ya winning, son?\nme: 🎧",
@@ -1524,7 +1581,7 @@ _CAPTION_CTAS = [
 # Niche first (less crowded, where the trend lives), then song-discovery.
 _HASHTAG_POOL_CORE = ["#areyouwinningson", "#songs"]
 _HASHTAG_POOL_ROTATE = [
-    "#sadsongs", "#latenightvibes", "#songlyrics", "#musicreels",
+    "#musicdiscovery", "#latenightvibes", "#songlyrics", "#musicreels",
     "#trendingsongs", "#vibes", "#relatable", "#songoftheday",
 ]
 _MOOD_HASHTAGS = {
@@ -1549,26 +1606,28 @@ def generate_caption(state: ReelState):
     meta        = state.get("audio_metadata") or {}
     artist      = _artist(meta)
     mood        = state.get("song_mood") or _song_mood(meta)
-    clip_mood   = (state.get("clip") or {}).get("mood", "sad")
+    clip_mood   = (state.get("clip") or {}).get("mood", "unknown")
 
     recent = [
         r.get("caption_hook")
-        for r in load_history().get("reels", [])[-3:]
+        for r in (load_history().get("reels") or [])[-3:]
     ]
-    pool  = _CAPTION_HOOKS.get(clip_mood) or _CAPTION_HOOKS["sad"]
+    pool  = _CAPTION_HOOKS.get(clip_mood) or _CAPTION_HOOKS["unknown"]
     hooks = [h for h in pool if h not in recent] or pool
-    hook  = random.choice(hooks)
+    hook  = state["caption_hook"] if state.get("v2_story") else random.choice(hooks)
     cta   = random.choice(_CAPTION_CTAS)
 
     clean_title = re.sub(r"[\(\[][^)\]]*[\)\]]", "", audio_title).strip()
     credit = f"🎵 {clean_title}" + (f" — {artist}" if artist else "")
 
     tags = list(_HASHTAG_POOL_CORE)
-    tags += _MOOD_HASHTAGS.get(mood, [])[:1]
+    if mood == clip_mood:
+        tags += _MOOD_HASHTAGS.get(mood, [])[:1]
     tags += random.sample(_HASHTAG_POOL_ROTATE, 2)
     at = _artist_tag(artist)
     if at:
         tags.append(at)
+    tags.extend(["#music", "#playlist"])
     seen: set = set()
     tags = [t for t in tags if not (t in seen or seen.add(t))][:5]
 
@@ -2257,6 +2316,7 @@ def publish_reel(state: ReelState):
     return {
         **state,
         "media_id": media_id,
+        "published_at": datetime.utcnow().isoformat() + "Z",
         "status": "PUBLISHED",
     }
 
@@ -2335,8 +2395,7 @@ def cleanup_drive(state: ReelState) -> ReelState:
 def record_new_reel(state: ReelState) -> ReelState:
     """
     Save the initial history record for the just-published Reel.
-    Makes ZERO API calls — insights are fetched later by snapshot_mature_reels
-    on the first run that executes ≥24 hours after published_at.
+    Insights are collected separately near 24 and 72 hours after publication.
     """
     print("\n=== RECORD NEW REEL ===")
 
@@ -2346,7 +2405,7 @@ def record_new_reel(state: ReelState) -> ReelState:
         print("Dry run — PUBLISH_REEL=false. Skipping record.")
         return state
 
-    now        = datetime.utcnow().isoformat() + "Z"
+    published_at = state.get("published_at") or datetime.utcnow().isoformat() + "Z"
     audio_meta = state.get("audio_metadata") or {}
     lastfm     = audio_meta.get("_lastfm")
     key        = _song_key(audio_meta, lastfm)
@@ -2357,7 +2416,8 @@ def record_new_reel(state: ReelState) -> ReelState:
         "title":            state.get("audio_title", ""),
         "artist":           _artist(audio_meta),
         "duration_s":       state.get("audio_duration", 0.0),
-        "published_at":     now,
+        "video_duration_s": state.get("final_duration"),
+        "published_at":     published_at,
         "reel_id":          media_id,
         "selection_mode":   state.get("selection_mode", SELECTION_MODE),
         "selected_score":   state.get("selected_score"),
@@ -2372,7 +2432,10 @@ def record_new_reel(state: ReelState) -> ReelState:
             if lastfm else None
         ),
         "snapshot_24h":     None,   # filled by snapshot_mature_reels on future run
+        "snapshot_72h":     None,
     }
+    if isinstance(state.get("v2_story"), dict) and state["v2_story"]:
+        record["v2_story"] = state["v2_story"]
 
     history = load_history()
     history.setdefault("reels", []).append(record)
@@ -2393,10 +2456,7 @@ def record_new_reel(state: ReelState) -> ReelState:
     print(f"  Song:     '{record['title']}' by {record['artist']}")
     print(f"  Clip:     {record['clip']} (song mood: {record['song_mood']})")
     print(f"  Key:      {key}")
-    print(
-        f"  24 h snapshot will be taken on the first run "
-        f"after {now} +24 h"
-    )
+    print(f"  Target snapshots: 24 h and 72 h after {published_at}")
     return state
 
 
@@ -2602,6 +2662,21 @@ def _route_selection(state: ReelState) -> str:
     return "select_music"
 
 
+def prepare_v2(state: ReelState, *, plan_only=False) -> ReelState:
+    """Keep story planning and the exact published metadata in one worker."""
+    worker = Path(__file__).resolve().parent / "v2_moves" / "production.py"
+    args = [sys.executable, "-B", str(worker), "--mood", state.get("song_mood") or "unknown",
+            "--history", str(MUSIC_HISTORY_PATH.resolve())]
+    if not plan_only:
+        args.extend(["--render-to", state["output_video"]])
+    result = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=1800)
+    data = json.loads(result.stdout)
+    duration = data["final_duration"]
+    if not data.get("v2_story") or not 0 < duration <= REEL_MAX_DURATION:
+        raise RuntimeError("Invalid V2 story or duration")
+    return {**state, **data}
+
+
 def build_graph():
 
     graph = StateGraph(ReelState)
@@ -2611,12 +2686,16 @@ def build_graph():
     graph.add_node("select_music",          select_music)          # AUTO
     graph.add_node("resolve_manual_audio",  resolve_manual_audio)  # MANUAL
     graph.add_node("record_new_reel",       record_new_reel)
-    graph.add_node("choose_clip",           choose_clip)
+    if REEL_RENDERER == "v2":
+        graph.add_node("prepare_v2", prepare_v2)
+    elif REEL_RENDERER == "clips":
+        graph.add_node("choose_clip", choose_clip)
+        graph.add_node("calculate_video_duration", calculate_video_duration)
+        graph.add_node("build_video", build_video)
+    else:
+        raise ValueError("Unknown Reel renderer")
 
-    # ── Shared pipeline nodes (logic unchanged) ──────────────
     graph.add_node("generate_caption",        generate_caption)
-    graph.add_node("calculate_video_duration", calculate_video_duration)
-    graph.add_node("build_video",             build_video)
     graph.add_node("upload_to_drive",         upload_to_drive)
     graph.add_node("check_public_video_url",  check_public_video_url)
     graph.add_node("create_reel_container",   create_reel_container)
@@ -2639,15 +2718,16 @@ def build_graph():
         },
     )
 
-    # ── Convergence: both selection nodes → clip → same pipeline ─
-    graph.add_edge("select_music",         "choose_clip")
-    graph.add_edge("resolve_manual_audio", "choose_clip")
-    graph.add_edge("choose_clip",          "generate_caption")
-
-    # ── Shared pipeline edges (unchanged) ───────────────────
-    graph.add_edge("generate_caption",         "calculate_video_duration")
-    graph.add_edge("calculate_video_duration", "build_video")
-    graph.add_edge("build_video",              "upload_to_drive")
+    visual = "prepare_v2" if REEL_RENDERER == "v2" else "choose_clip"
+    graph.add_edge("select_music", visual)
+    graph.add_edge("resolve_manual_audio", visual)
+    graph.add_edge(visual, "generate_caption")
+    if REEL_RENDERER == "v2":
+        graph.add_edge("generate_caption", "upload_to_drive")
+    else:
+        graph.add_edge("generate_caption", "calculate_video_duration")
+        graph.add_edge("calculate_video_duration", "build_video")
+        graph.add_edge("build_video", "upload_to_drive")
     graph.add_edge("upload_to_drive",          "check_public_video_url")
     graph.add_edge("check_public_video_url",   "create_reel_container")
     graph.add_edge("create_reel_container",    "wait_for_container")
@@ -2674,13 +2754,10 @@ def main():
         "\n=========================================="
     )
 
-    manifest = load_clips()
-    print(
-        f"\nClips ({CLIPS_MANIFEST if CLIPS_MANIFEST.exists() else 'ASSET_VIDEO'}):"
-    )
-    for c in manifest["clips"]:
-        print(f"  {c['mood']:>6}  {c['name']:<8}  {c['file']}")
-    print(f"  moods without a clip use: {manifest.get('fallback', 'sad')}")
+    print(f"Renderer: {REEL_RENDERER}")
+    if REEL_RENDERER == "clips":
+        for c in load_clips()["clips"]:
+            print(f"  {c['mood']:>6}  {c['name']:<8}  {c['file']}")
 
     print(
         f"Publishing: "

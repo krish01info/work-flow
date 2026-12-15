@@ -1,0 +1,38 @@
+name: Check V2 animation compatibility
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare test environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install -r requirements.txt
+          python -m pip install --only-binary=:all: "Pillow>=11.3,<14"
+      - name: Check encoders, font and movement logic without rendering
+        working-directory: v2_moves
+        run: |
+          ffmpeg -hide_banner -encoders > "$RUNNER_TEMP/v2-encoders.txt"
+          grep -w libx264 "$RUNNER_TEMP/v2-encoders.txt"
+          grep -w aac "$RUNNER_TEMP/v2-encoders.txt"
+          python -B -c "from art2 import face; assert face(22).getlength('V2') > 0"
+          python -B check_moves.py
+          python -B check_stories.py
+          python -B check_repetition.py
+          python -B check_openrouter.py
+      - name: Exercise both music routes without rendering or publishing
+        run: python -B tests/test_v2_pipeline.py

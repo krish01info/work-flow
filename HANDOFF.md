@@ -8,9 +8,8 @@ than several changes (timings, mood clips); trust the code, `assets/clips/clips.
 
 - **Workflow:** `.github/workflows/generate-video.yml`, cron `17 13 * * *` UTC (18:47 IST, 1 post/day since 2026-11-06),
   plus manual `workflow_dispatch` (mode `auto` or `manual` with an audio id or song title).
-- **Script:** `reelbuilder.py` (LangGraph). Nothing else in the repo is used by the workflow;
-  `asset_video_workflow.py`, `instagram_workflow.py`, `instagrapi_workflow.py`, `youtube_workflow.py`
-  and `main.py` are older experiments.
+- **Script:** `reelbuilder.py` (LangGraph). See the [current roadmap](doc/ROADMAP.md) for progress.
+  Older experiments are in [doc/reference](doc/reference/).
 - **Account:** Instagram `@trendingsong.daily` (was `@themansquotes` until 2026-11-06; name field "listener", new bio applied), 21 followers, 151 posts on 2026-11-06.
 - **Repo:** https://github.com/krish01info/work-flow (public). Runs:
   https://github.com/krish01info/work-flow/actions/workflows/generate-video.yml
@@ -133,7 +132,7 @@ Pipeline order:
   separate Story. That Story has no link back to the reel (no reshare, no stickers), so its views don't
   count for the reel, and it can't carry the song, which leaves 12 s of silence after the dad's line.
   Resharing by hand in the app (paper plane → Add to story) takes 5 seconds and does link to the reel.
-  The unofficial `instagrapi` route (see `instagrapi_workflow.py`) could automate it but risks the
+   The unofficial `instagrapi` route (see `doc/reference/instagrapi_workflow.py`) could automate it but risks the
   account; not recommended.
 
 ## Checking the first runs after `ad2cb7c`
