@@ -1,152 +1,69 @@
-# Handoff: Instagram reel pipeline
+# Instagram Reels project handoff
 
-Last updated: **2026-11-06**. Pushed that day: the licensed-songs-only picker, 1 post/day, and the auto first comment.
-Read this first when picking the project back up. `IMPLEMENTATION.md` and `TECHSTACK.md` are older
-than several changes (timings, mood clips); trust the code, `assets/clips/clips.json` and this file.
+Updated on 16 December 2026. Start with the [roadmap](doc/ROADMAP.md) for content progress, maintenance phases, and the next hosted checks.
 
-## What runs
+## Publishing and analytics
 
-- **Workflow:** `.github/workflows/generate-video.yml`, cron `17 13 * * *` UTC (18:47 IST, 1 post/day since 2026-11-06),
-  plus manual `workflow_dispatch` (mode `auto` or `manual` with an audio id or song title).
-- **Script:** `reelbuilder.py` (LangGraph). See the [current roadmap](doc/ROADMAP.md) for progress.
-  Older experiments are in [doc/reference](doc/reference/).
-- **Account:** Instagram `@trendingsong.daily` (was `@themansquotes` until 2026-11-06; name field "listener", new bio applied), 21 followers, 151 posts on 2026-11-06.
-- **Repo:** https://github.com/krish01info/work-flow (public). Runs:
-  https://github.com/krish01info/work-flow/actions/workflows/generate-video.yml
+- The [publishing workflow](.github/workflows/generate-video.yml) is scheduled once daily at 13:17 UTC (18:47 IST). Its manual trigger supports automatic song selection or manual selection with an Instagram audio ID. Both modes can publish.
+- [Reel Builder](reelbuilder.py) checks older reels for insights, selects or resolves a song, prepares the video and caption, and uploads the video to Drive. It creates and publishes the Instagram container, attempts the first comment, cleans up Drive, and records the reel. The workflow persists [music and reel history](assets/music_history.json).
+- [Reel Report](reel_report.py) reports 24-hour and 72-hour results separately. Confirm watch-time availability and collect comparable readings from new reels before evaluating performance.
 
-Pipeline order:
+## Video renderers
 
-1. `snapshot_mature_reels`: 24 h insights for older reels (**currently always fails**, see Open issues 1)
-2. `select_music` (auto) or `resolve_manual_audio` (manual): Meta `/ig_audio` candidates scored on signals A–G
-3. `choose_clip`: the song's mood picks a clip from `assets/clips/clips.json`
-4. `generate_caption`: the hook matches the clip on screen, credits the artist, 5 hashtags
-5. `calculate_video_duration` → `build_video` (ffmpeg, 15 s, 1080×1920) → `upload_to_drive`
-6. `create_reel_container` (Instagram attaches the song through `audio_configuration`) → `wait_for_container`
-   → `publish_reel` → `post_first_comment` → `cleanup_drive` → `record_new_reel` (written to `assets/music_history.json`;
-   the bot commits it back after every run)
+- GitHub Actions defaults to V2. [The V2 worker](v2_moves/production.py) plans a story using the song mood and reel history, resolves movement and camera cues, renders an eight-second video, and checks its streams, dimensions, frame count, and duration.
+- [OpenRouter story writing](v2_moves/ai_stories.py) is optional during rendering. The [local story catalog](v2_moves/stories.py) supplies the deterministic fallback. Compatibility checks use offline planning and mocked OpenRouter responses.
+- The workflow also supports the stock-clip renderer with `REEL_RENDERER=clips`. The [clip manifest](assets/clips/clips.json) defines the mood, framing, timing, and audio boost for each clip.
 
-## Mood clips (added 2026-10-27)
+## Local development checks
 
-| Song mood | Clip | Source | Framing / notes |
-|---|---|---|---|
-| sad | `assets/the_transition_i_n_between_is.mp4` | original clip | `split` framing; output byte-identical to before |
-| love | `assets/clips/love_a.mp4` | `romantic.mp4` | 16:9 with a square scene in the middle; crop `center_x` 0.516 |
-| hype | `assets/clips/hype_a.mp4` | `energetic.mp4` | 9:16; `zoom` 1.18 removes white rounded corners baked into the video |
-| party | `assets/clips/party_a.mp4` | `party.mp4` | 16:9; crop `center_x` 0.41 so the son's arms aren't cut |
-| unknown (chill) | none yet, **uses the sad clip** | — | the user's decision: don't skip these songs |
-| devotional | none, uses the sad clip | — | scored 0 so these songs stay out, as before |
+Use the Python interpreter from your project environment. The examples assume it is active in PowerShell. Install the tools if they are missing. They are separate from the [publishing dependencies](requirements.txt).
 
-- The new clips (Gemini/Veo, 10 s, 24 fps) use `music_start` 2.5 (the dad's line ends about 2.3–2.4 s),
-  `loop_start` 5.0, a 0.5 s `loop_crossfade` into the loop, and their own `audio_boost`
-  (1.5 / 1.48 / 1.28, so the line peaks near -1 dB instead of clipping).
-- Mood no longer ranks songs: every mood scores 1.0 in signal G (party used to be 0.05 and unknown 0.4).
-- With several clips for one mood, `choose_clip` takes the least recently used, read from the `clip`
-  field that each reel record now stores.
-- The source files came from `C:\Users\rs224\Downloads\New folder`.
+```powershell
+python -m pip install ruff pytest 'Pillow>=11.3,<14'
+python check_project.py lint
+python check_project.py test
+python check_project.py check
+```
 
-### Adding a clip
+The [command runner](check_project.py) uses the active interpreter and runs tests with UTF-8 and dotenv loading disabled. `lint` runs Ruff with the Python 3.11 target. `test` runs the active pytest suite. `check` runs both, then checks FFmpeg's `libx264` and `aac` encoders, font loading, and the offline V2 scripts. It needs FFmpeg on PATH. The active suite exercises both music routes without rendering or publishing. The existing [GitHub compatibility workflow](.github/workflows/check-v2.yml) is manually triggered.
 
-1. Generate it in Gemini with the prompt kit, which has 5 moods × 4 versions and the analysis of the
-   original clip: https://claude.ai/code/artifact/db8c0def-48e7-48d4-937f-80025fcff399
-2. Measure it: when the dad's line ends (audio loudness), when the son is revealed, the steady section
-   for the loop, any vignette at the edges, and the intro peak after the boost (keep it at -1 dB or lower).
-3. Save it as `assets/clips/<mood>_<letter>.mp4` (moods: `sad`, `love`, `hype`, `party`, `unknown`)
-   and add an entry to `clips.json`. Fields: `name`, `mood`, `file`, `trim_start`, `music_start`,
-   `loop_start`, `loop_crossfade`, `audio_boost`, `thumb_offset_ms`, and `framing`, which is either
-   `{"mode": "cover", "center_x", "center_y", "zoom"}` or `{"mode": "split", "split_at", "slice_x0", "slice_x1"}`.
-4. Build it offline before pushing. This makes no network calls and posts nothing:
+Use `python check_project.py test-legacy` to run the two test files that import the [archived asset workflow](doc/reference/asset_video_workflow.py). They require the [legacy dependencies](requirements-workflow.txt). Two music-license tests currently fail because an unverified source raises `ValueError` where the tests expect the workflow to drop the rejected track.
 
-   ```python
-   import reelbuilder as rb                      # run from the repo root
-   rb.load_history = lambda: {"reels": []}
-   st = rb.choose_clip({"song_mood": "love"})
-   st.update(output_video="test_love.mp4", audio_duration=60.0)
-   rb.build_video(rb.calculate_video_duration(st))
-   ```
+## AI-assisted development and review
 
-   Check it with `ffprobe` (15.0 s, 1080x1920, 30 fps) and a contact sheet, e.g.
-   `ffmpeg -i test_love.mp4 -vf "fps=1,scale=126:224,tile=15x1" -frames:v 1 sheet.png`.
+Use the implementation prompt to scope and verify a change. For an independent review, use the review prompt in a fresh chat. After you push, you can run the [manual GitHub compatibility check](.github/workflows/check-v2.yml) for hosted verification.
 
-## Open issues, most urgent first
+### Implementation prompt
 
-0. **Status on 2026-11-06:** the last 20 reels got 2 likes and 0 comments in total; 151 posts, 21 followers;
-   name still "THE MAN", bio still "songs". Likely flagged as unoriginal. If Account status shows
-   "can't be recommended", a fresh account is the realistic route.
-   **Update:** Account status is all green. Real insights (now working) for 40 reels: about 1 reel every 2–3 days
-   reaches 30–150 people, the rest reach 2 (not shown to anyone). It doesn't track song rank, hook or post time.
-   Since the mood clips, the love clip was pushed 2 of 3 times, the sad clip 2 of 13. Average watch ~5 s of 15 s.
-   Reading: Instagram throttles near-duplicate reels; new clips are the biggest lever.
+```text
+Task: [describe the change and the expected result]
 
-1. **Meta token renewed 2026-11-06, expires 2027-01-05.** Has `instagram_manage_insights` and
-   `instagram_manage_comments`; insights, comments and `/ig_audio` tested OK. The user must copy it from `.env`
-   into the `META_ACCESS_TOKEN` secret (user said done, 2026-11-06). No Page token yet: `/me/accounts` is empty without
-   `business_management`; add it at the next renewal for a token that never expires. Unused secrets to delete:
-   `INSTAGRAM_PASSWORD`, `INSTAGRAM_SESSION_JSON`, `INSTAGRAM_USERNAME`, `INSTAGRAM_ACCESS_TOKEN`,
-   `INSTAGRAM_ACCOUNT_ID`. `LASTFM_API_KEY` is not set.
-2. **Chill clip** (mood `unknown`) isn't made yet, and each mood has only one version. Add versions B to D
-   so the same clip doesn't come back every few posts.
-3. **Low reach.** The diagnosis from 2026-10-26: about 133 reels with near-identical visuals (the same
-   clip every time until the mood clips), and the last 27 reels got 8 likes and 1 comment in total, which
-   points to Instagram limiting recommendations. The user should check Instagram → Account status →
-   "What can't be recommended". More varied visuals (now under way) is the main fix.
-4. **Late cron.** GitHub's cron starts 3–7 h late, so posts land around 17:00–19:00 and 22:30–00:10 IST,
-   and it dropped a run on 2026-10-13 and 2026-10-19. Fix: trigger `workflow_dispatch` from an external
-   scheduler such as cron-job.org.
-5. **Song choice** (fixed 2026-10-28, pushed 2026-11-06; until then the bot kept picking Bhojpuri/puja tracks). Meta's `/ig_audio` list starts
-   with about 12 licensed songs (they have `on_platform_audio_preview_link`) and pads the rest (~190) with
-   royalty-free Sound Collection tracks (they have `download_url`). The picker kept landing on library tracks,
-   e.g. "Bindaas (Instrumental)" at rank #49 on 2026-10-27, which won through a false title-only chart match
-   with a Tamil "Bindaas" by Anirudh. Now `select_music` keeps only licensed songs (library tracks are a
-   fallback), skips tracks longer than `MAX_SONG_SECONDS` (480; kathas and jukeboxes), and chart matches
-   need the artist too and never count instrumentals or "Reels Sound" edits. More devotional words
-   (katha, chhath, laxmi) keep festival-puja songs out.
-6. **Last.fm.** As of 2026-10-26 the cache was empty because the artist was always blank. That's fixed
-   in `ad2cb7c`; check the next run's log for `[LASTFM]` hits. It's still unknown whether the
-   `LASTFM_API_KEY` secret is set.
-7. Minor: captions keep at most 5 hashtags, so the artist tag is dropped whenever there's a mood tag.
+Read AGENTS.md and doc/ROADMAP.md. Verify the current project state and
+propose the smallest change that meets the request. Wait for my approval
+before editing.
 
-## Growth ideas from 2026-10-27 (not built yet)
+After approval, implement the change and run python check_project.py check.
+Report what changed, what passed or failed, and what remains unverified.
+Update the roadmap when the task completes a roadmap item or phase.
+Follow the repository rules for Git, credentials, and publishing.
+```
 
-- **Searchable profile (the user changes this in the app; the API can't edit the profile).**
-  On 2026-10-27 the name was "THE MAN" and the bio just "songs", neither of which matches anything
-  people search for. Instagram search matches the username, the name field and the bio. Recommended:
-  - Updated 2026-11-06 after researching Instagram search (name field weighs most, bio is indexed per Mosseri):
-  - Name: `Trending Songs | Hindi & Punjabi` (the name can only be changed twice in 14 days)
-  - Bio:
-    ```
-    🎧 1 trending song every day
-    💔 sad songs • ❤️ love songs • 🔥 party songs
-    Hindi • Punjabi • English
-    👇 comment a song, I'll post it
-    ```
-  - Optional, the user's call: the username `@themansquotes` (left over from the quotes era) is the
-    strongest search match but says nothing about songs. Changing it breaks old links and doesn't
-    match the YouTube handle.
-- **Auto first comment (idea 4): BUILT 2026-11-06** (`post_first_comment`, non-fatal; works once the token has `instagram_manage_comments`). Original plan: `POST /{media-id}/comments?message=...` right after
-  `publish_reel`. It needs `instagram_manage_comments` on the token (missing as of 2026-10-27). Plan: a
-  non-fatal `post_first_comment` node between `publish_reel` and `cleanup_drive`, rotating questions
-  ("rate this song 1–10 👇", "be honest… are YOU winning? 👇") that don't repeat the caption's call to
-  action, with the result stored in the reel record. The account's own comment doesn't count as
-  engagement; its job is to get viewers replying.
-- **Auto-share to Story (idea 5): not possible with the official API.** It can only post the video as a
-  separate Story. That Story has no link back to the reel (no reshare, no stickers), so its views don't
-  count for the reel, and it can't carry the song, which leaves 12 s of silence after the dad's line.
-  Resharing by hand in the app (paper plane → Add to story) takes 5 seconds and does link to the reel.
-   The unofficial `instagrapi` route (see `doc/reference/instagrapi_workflow.py`) could automate it but risks the
-  account; not recommended.
+### Review prompt
 
-## Checking the first runs after `ad2cb7c`
+```text
+Review this change against the goal below. Keep the review read-only.
+Goal: [describe the intended behavior]
+Changes to review: [paste the diff or list the changed files]
 
-- In the run log, `=== CHOOSE CLIP ===` shows the song mood and the clip used.
-- `assets/music_history.json` → each reel record now has `clip` and `song_mood`.
-- `git pull` first: the bot commits `music_history.json` after every run.
+Read AGENTS.md and doc/ROADMAP.md. Look for regressions, missing edge cases,
+and gaps in test coverage. Report concrete findings first, with file and
+line references and an explanation of what could break. If you find no
+issues, say so and identify anything you could not verify. Keep local
+test results separate from GitHub-hosted and live publishing results.
+```
 
-## Local environment notes
+## Verification still due
 
-- ffmpeg 9 is installed locally (no `-vsync`; use `-fps_mode`); GitHub's runner uses Ubuntu's ffmpeg.
-  `drawtext` needs `fontfile=assets/Anton-Regular.ttf` here, because there's no fontconfig.
-- Python 3.13 (Anaconda) has the `reelbuilder` dependencies. `gh` isn't installed, and calling `bash`
-  from Python reaches a broken WSL, so run shell steps through Git Bash directly.
-- `tests/test_instagram_required.py` and `tests/test_music_license_gate.py` fail locally (`faster_whisper`
-  isn't installed); this predates the mood clips and is unrelated to `reelbuilder`.
-- The GitHub API works without auth (60 requests/hour), but run logs need repo admin auth.
+- Run the compatibility workflow on GitHub after the changes reach the repository. Confirm that unattended hosting fits the ₹0 budget.
+- Verify live OpenRouter responses, Instagram playback, and watch-time collection. Review the expanded V2 animation library when a demo is requested.
+- See the [implementation guide](IMPLEMENTATION.md) and [tech stack guide](TECHSTACK.md) for historical background on the earlier stock-clip pipeline.

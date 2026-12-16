@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'v2_moves')]
@@ -28,36 +28,95 @@ class PipelineChecks(unittest.TestCase):
         stack.enter_context(patch('requests.sessions.Session.request', side_effect=AssertionError('network')))
         stack.enter_context(patch.object(production, 'encode', side_effect=AssertionError('render')))
         self.replace('REEL_RENDERER', 'v2')
-        self.replace('PUBLISH_REEL', False)
+        self.replace('PUBLISH_REEL', True)
+        self.replace('IG_USER_ID', 'test-account')
+        self.replace('SELECTION_MODE', 'auto')
         self.history = {'reels': []}
         self.replace('load_history', lambda: self.history)
         self.save = stack.enter_context(patch.object(rb, 'save_history'))
-        for name in ('snapshot_mature_reels', 'check_public_video_url', 'wait_for_container',
-                     'post_first_comment', 'cleanup_drive'):
+        for name in ('snapshot_mature_reels', 'check_public_video_url', 'cleanup_drive'):
             self.replace(name, unchanged)
         self.replace('upload_to_drive', lambda state: {**state, 'video_public_url': 'mock'})
-        self.replace('publish_reel', lambda state: {**state, 'media_id': 'offline-test'})
-        self.post = stack.enter_context(patch.object(rb, 'graph_post', return_value={'id': 'mock'}))
+        self.get = stack.enter_context(patch.object(
+            rb, 'graph_get', return_value={'status_code': 'FINISHED'}
+        ))
+        self.post = stack.enter_context(patch.object(rb, 'graph_post'))
         for mode, name in [('auto', 'select_music'), ('manual', 'resolve_manual_audio')]:
             self.replace(name, lambda state, chosen=mode: {
                 **state, 'audio_id': chosen, 'song_mood': 'party',
                 'audio_title': 'Test', 'audio_duration': 30.0, 'selection_mode': chosen,
             })
 
-    def test_routes_without_rendering(self):
+    def use_offline_story_planning(self):
         worker = rb.prepare_v2
         self.replace('prepare_v2', lambda state: worker(state, plan_only=True))
+
+    def test_routes_without_rendering(self):
+        self.use_offline_story_planning()
         for mode in ('manual', 'auto'):
             with self.subTest(mode=mode), patch.object(rb, 'SELECTION_MODE', mode):
+                self.post.reset_mock()
+                self.post.side_effect = [
+                    {'id': 'test-container'}, {'id': 'test-reel'}, {'id': 'test-comment'},
+                ]
                 result = rb.build_graph().invoke({'output_video': 'unused.mp4'})
+                self.assertEqual(result['status'], 'PUBLISHED')
                 self.assertEqual(result['selection_mode'], mode)
                 self.assertEqual(result['final_duration'], 8)
                 self.assertTrue(result['caption'].startswith(result['caption_hook']))
                 self.assertEqual(result['v2_story']['mood'], 'party')
-                self.assertEqual(self.history['reels'][-1]['v2_story'], result['v2_story'])
-                params = self.post.call_args.args[1]
+                record = self.history['reels'][-1]
+                self.assertEqual(record['reel_id'], 'test-reel')
+                self.assertEqual(record['published_at'], result['published_at'])
+                self.assertEqual(record['v2_story'], result['v2_story'])
+                create, publish, comment = self.post.call_args_list
+                self.assertEqual(create.args[0], '/test-account/media')
+                self.assertEqual(publish, call('/test-account/media_publish', {'creation_id': 'test-container'}))
+                self.assertEqual(comment, call('/test-reel/comments', {'message': result['first_comment']}))
+                params = create.args[1]
                 self.assertEqual(json.loads(params['audio_configuration'])['audio_id'], mode)
                 self.assertLess(int(params['thumb_offset']), 8000)
+        self.assertEqual(self.save.call_count, 2)
+
+    def test_container_failure_stops_before_publish_and_record(self):
+        self.use_offline_story_planning()
+        self.post.return_value = {'id': 'test-container'}
+        for status in ('ERROR', 'EXPIRED'):
+            with self.subTest(status=status):
+                self.post.reset_mock()
+                self.get.reset_mock()
+                self.get.return_value = {'status_code': status}
+                with self.assertRaisesRegex(RuntimeError, 'Instagram container failed'):
+                    rb.build_graph().invoke({'output_video': 'unused.mp4'})
+                self.get.assert_called_once_with('/test-container', {'fields': 'status_code,status'})
+                self.post.assert_called_once()
+                self.assertEqual(self.post.call_args.args[0], '/test-account/media')
+                self.save.assert_not_called()
+                self.assertEqual(self.history['reels'], [])
+
+    def test_publish_without_media_id_stops_before_comment_and_record(self):
+        self.use_offline_story_planning()
+        self.post.side_effect = [{'id': 'test-container'}, {}]
+        with self.assertRaisesRegex(RuntimeError, 'Instagram did not return media ID'):
+            rb.build_graph().invoke({'output_video': 'unused.mp4'})
+        self.assertEqual(
+            [request.args[0] for request in self.post.call_args_list],
+            ['/test-account/media', '/test-account/media_publish'],
+        )
+        self.save.assert_not_called()
+        self.assertEqual(self.history['reels'], [])
+
+    def test_dry_run_creates_container_without_publishing_or_recording(self):
+        self.use_offline_story_planning()
+        self.replace('PUBLISH_REEL', False)
+        self.post.return_value = {'id': 'test-container'}
+        result = rb.build_graph().invoke({'output_video': 'unused.mp4'})
+        self.assertEqual(result['status'], 'DRY_RUN')
+        self.assertNotIn('media_id', result)
+        self.post.assert_called_once()
+        self.assertEqual(self.post.call_args.args[0], '/test-account/media')
+        self.save.assert_not_called()
+        self.assertEqual(self.history['reels'], [])
 
     def test_worker_failure_stops_before_upload(self):
         with patch.object(rb, 'upload_to_drive') as upload, patch.object(

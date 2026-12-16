@@ -7,7 +7,7 @@ import math
 import random
 import shutil
 import subprocess
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TypedDict, Optional, Dict, Any, List
 
@@ -15,10 +15,22 @@ import requests
 from dotenv import load_dotenv
 from langgraph.graph import StateGraph, END
 
-from google.oauth2.credentials import Credentials
-from google.auth.transport.requests import Request as GoogleRequest
-from googleapiclient.discovery import build as gdrive_build
-from googleapiclient.http import MediaFileUpload
+import reel_history
+import reel_insights
+from drive_client import DriveClient, build_drive_service as _drive_service
+from instagram_graph import InstagramGraphClient
+from song_metadata import (
+    normalize_text as _normalise,
+    song_key as _song_key,
+    track_artist as _artist,
+    all_song_keys as _all_song_keys,
+    chart_title_key as _title_key,
+    is_library_track as _is_library_track,
+    chart_score as _chart_score,
+    MOOD_ORDER as _MOOD_ORDER,
+    song_mood as _song_mood,
+)
+from song_selection import duration_seconds, fetch_meta_catalog, is_used_song
 
 
 # ============================================================
@@ -281,64 +293,14 @@ def graph_get(
     path: str,
     params: Optional[Dict[str, Any]] = None
 ):
-    params = params or {}
-
-    params["access_token"] = META_ACCESS_TOKEN
-
-    url = f"{GRAPH_BASE}/{GRAPH_VERSION}/{path.lstrip('/')}"
-
-    response = requests.get(
-        url,
-        params=params,
-        timeout=60,
-    )
-
-    try:
-        data = response.json()
-    except Exception:
-        data = {
-            "raw": response.text
-        }
-
-    if not response.ok:
-        raise RuntimeError(
-            f"Meta GET failed ({response.status_code}):\n"
-            f"{json.dumps(data, indent=2)}"
-        )
-
-    return data
+    return InstagramGraphClient(GRAPH_BASE, GRAPH_VERSION, META_ACCESS_TOKEN).get(path, params)
 
 
 def graph_post(
     path: str,
     data: Optional[Dict[str, Any]] = None
 ):
-    data = data or {}
-
-    data["access_token"] = META_ACCESS_TOKEN
-
-    url = f"{GRAPH_BASE}/{GRAPH_VERSION}/{path.lstrip('/')}"
-
-    response = requests.post(
-        url,
-        data=data,
-        timeout=60,
-    )
-
-    try:
-        result = response.json()
-    except Exception:
-        result = {
-            "raw": response.text
-        }
-
-    if not response.ok:
-        raise RuntimeError(
-            f"Meta POST failed ({response.status_code}):\n"
-            f"{json.dumps(result, indent=2)}"
-        )
-
-    return result
+    return InstagramGraphClient(GRAPH_BASE, GRAPH_VERSION, META_ACCESS_TOKEN).post(path, data)
 
 
 # ============================================================
@@ -429,197 +391,19 @@ def _cover_crop(path: str, framing: dict) -> str:
 # MUSIC HISTORY HELPERS
 # ============================================================
 
-def _normalise(s: str) -> str:
-    """Lowercase, strip punctuation, collapse whitespace."""
-    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", s.lower())).strip()
-
-
-def _song_key(track: dict, lastfm: Optional[dict] = None) -> str:
-    """
-    Build a stable deduplication key for a track.
-    Hierarchy: Meta audio ID > MusicBrainz ID (from Last.fm) > normalised text.
-    """
-    meta_id = track.get("audio_id") or track.get("id")
-    if meta_id:
-        return f"meta:{meta_id}"
-    if lastfm and lastfm.get("mbid"):
-        return f"mbid:{lastfm['mbid']}"
-    return _text_key(track)
-
-
-def _artist(track: dict) -> str:
-    """Meta's /ig_audio returns the artist as `display_artist`, not `artist`."""
-    return (track.get("artist") or track.get("display_artist") or "").strip()
-
-
-def _text_key(track: dict) -> str:
-    title  = _normalise(track.get("title") or track.get("name") or "")
-    artist = _normalise(track.get("artist") or "")
-    return f"text:{title}|{artist}"
-
-
-def _all_song_keys(track: dict, lastfm: Optional[dict] = None) -> set:
-    """
-    Every identity tier for a track. Used for both the used-song check and
-    for recording a published song, so the same song re-listed under a new
-    Meta audio ID is still caught by its MBID or title|artist key.
-    """
-    keys = set()
-    meta_id = track.get("audio_id") or track.get("id")
-    if meta_id:
-        keys.add(f"meta:{meta_id}")
-    if lastfm and lastfm.get("mbid"):
-        keys.add(f"mbid:{lastfm['mbid']}")
-    text = _text_key(track)
-    if text != "text:|":          # skip empty title+artist
-        keys.add(text)
-    return keys
-
-
 def load_history() -> dict:
     """Load music_history.json; auto-migrates from used_songs.json on first run."""
-    if MUSIC_HISTORY_PATH.exists():
-        with open(MUSIC_HISTORY_PATH, encoding="utf-8") as f:
-            return json.load(f)
-
-    # First run — create empty history.
-    history: Dict[str, Any] = {
-        "version":           3,
-        "used_song_keys":    [],
-        "candidate_history": [],
-        "lastfm_cache":      {},
-        "reels":             [],
-    }
-
-    # Migrate legacy used_songs.json if present.
-    if _USED_SONGS_LEGACY.exists():
-        with open(_USED_SONGS_LEGACY, encoding="utf-8") as f:
-            legacy = json.load(f)
-        if isinstance(legacy, list):
-            for entry in legacy:
-                key = f"text:{_normalise(str(entry))}"
-                if key not in history["used_song_keys"]:
-                    history["used_song_keys"].append(key)
-        print(
-            f"[MIGRATE] Imported {len(history['used_song_keys'])} entries "
-            f"from used_songs.json → music_history.json"
-        )
-
-    save_history(history)
-    return history
+    return reel_history.load_history(MUSIC_HISTORY_PATH, _USED_SONGS_LEGACY)
 
 
 def save_history(history: dict) -> None:
     """Write music_history.json atomically via a temp file."""
-    MUSIC_HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = MUSIC_HISTORY_PATH.with_suffix(".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(history, f, indent=2, ensure_ascii=False)
-    tmp.replace(MUSIC_HISTORY_PATH)
-
-
-def _snapshot_age_hours(record: dict, now: datetime) -> Optional[float]:
-    """Compare timezone-aware timestamps in UTC, treating naive ones as UTC."""
-    published = record.get("published_at")
-    if not isinstance(published, str):
-        return None
-    try:
-        pub_dt = datetime.fromisoformat(published.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if pub_dt.tzinfo is None:
-        pub_dt = pub_dt.replace(tzinfo=timezone.utc)
-    if now.tzinfo is None:
-        now = now.replace(tzinfo=timezone.utc)
-    return (now - pub_dt).total_seconds() / 3600
-
-
-def _snapshot_target(record: dict, age_hours: Optional[float]) -> Optional[int]:
-    # Daily runs collect insights before publishing, often minutes early.
-    # Lifetime counts cannot reconstruct a missed window. Stop after day five.
-    if age_hours is None or not 23 <= age_hours < 120 or not record.get("reel_id"):
-        return None
-    target = 24 if age_hours < 71 else 72
-    key = f"snapshot_{target}h"
-    if record.get(key) is not None or (record.get(f"{key}_failures") or 0) >= 3:
-        return None
-    return target
-
-
-# Meta replaced the Reels "plays" metric with "views". Asking for a metric
-# the API version doesn't support fails the *whole* request, so we try the
-# batch first and fall back to one metric at a time.
-_INSIGHT_METRICS = ["views", "reach", "likes", "comments", "shares", "saved"]
-_WATCH_METRICS = ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"]
-
-
-def _parse_insights(result: dict) -> Dict[str, Any]:
-    # Response: {"data": [{"name": "views", "values": [{"value": N}]}, ...]}
-    data: Dict[str, Any] = {}
-    raw = result.get("data", [])
-    if isinstance(raw, list):
-        for item in raw:
-            name   = item.get("name") or item.get("id", "")
-            values = item.get("values", [])
-            if values:
-                data[name] = values[-1].get("value")
-            elif "value" in item:
-                data[name] = item["value"]
-    return data
+    reel_history.save_history(MUSIC_HISTORY_PATH, history)
 
 
 def _fetch_insights(reel_id: str) -> dict:
-    """Fetch Reel-level insights from the Meta Insights API."""
-    params = {"period": "lifetime"}
-
-    try:
-        data = _parse_insights(graph_get(
-            f"/{reel_id}/insights",
-            {**params, "metric": ",".join(_INSIGHT_METRICS)},
-        ))
-    except RuntimeError:
-        print("  [INSIGHTS] batch request failed, trying per metric")
-        data = {}
-        for metric in _INSIGHT_METRICS + ["plays"]:
-            try:
-                data.update(_parse_insights(graph_get(
-                    f"/{reel_id}/insights",
-                    {**params, "metric": metric},
-                )))
-            except RuntimeError:
-                print(f"  [INSIGHTS] metric '{metric}' not available")
-
-    if not any(data.get(k) is not None for k in _INSIGHT_METRICS + ["plays", "saved_count"]):
-        raise RuntimeError(f"No insights metrics returned for reel {reel_id}")
-
-    # Optional metrics are in milliseconds. Never lose core counts when
-    # watch metrics are unavailable on an account or API version.
-    try:
-        data.update(_parse_insights(graph_get(
-            f"/{reel_id}/insights", {**params, "metric": ",".join(_WATCH_METRICS)},
-        )))
-    except RuntimeError:
-        for metric in _WATCH_METRICS:
-            try:
-                data.update(_parse_insights(graph_get(
-                    f"/{reel_id}/insights", {**params, "metric": metric},
-                )))
-            except (RuntimeError, requests.RequestException):
-                print(f"  [INSIGHTS] metric '{metric}' not available")
-    except requests.RequestException:
-        print("  [INSIGHTS] watch time request failed")
-
-    views = data.get("views") if data.get("views") is not None else data.get("plays")
-    return {
-        "views":    views,
-        "plays":    views,          # kept for older history readers
-        "reach":    data.get("reach"),
-        "likes":    data.get("likes"),
-        "comments": data.get("comments"),
-        "shares":   data.get("shares"),
-        "saved":    data.get("saved") if data.get("saved") is not None else data.get("saved_count"),
-        **{metric: data.get(metric) for metric in _WATCH_METRICS},
-    }
+    """Fetch Reel insights using the publisher's Graph API wrapper."""
+    return reel_insights.fetch_insights(reel_id, graph_get=graph_get)
 
 
 def _enrich_lastfm(
@@ -798,27 +582,6 @@ def _account_perf_score(track: dict, matured: list) -> float:
 # TREND FIT — chart match (F) + mood fit (G)
 # ============================================================
 
-def _title_key(title: str) -> str:
-    """Normalise a song title for cross-source matching: drops
-    '(feat. ...)', '[From ...]', ' - Remix' tails and punctuation."""
-    t = re.sub(r"[\(\[][^)\]]*[\)\]]", " ", title or "")
-    t = re.sub(r"\s+-\s+.*$", " ", t)
-    t = re.sub(r"\bfeat\.?.*$|\bft\.?.*$", " ", t, flags=re.I)
-    return _normalise(t)
-
-
-def _is_library_track(track: dict) -> bool:
-    """Meta Sound Collection track (royalty-free, downloadable) rather than
-    a licensed song: it has a download_url and no in-app preview link."""
-    return bool(track.get("download_url")) and not track.get("on_platform_audio_preview_link")
-
-
-def _artist_names(artist: str) -> set:
-    """{'anirudh ravichander', 'deepthi suresh'} from a joined artist string."""
-    parts = re.split(r",|&| x | and | feat\.?| ft\.?", artist or "", flags=re.I)
-    return {_normalise(p) for p in parts if _normalise(p)}
-
-
 def _fetch_apple_chart(country: str, size: int) -> list:
     url = (
         "https://rss.marketingtools.apple.com/api/v2/"
@@ -895,78 +658,6 @@ def load_chart_index(history: dict) -> Dict[str, List[Dict[str, Any]]]:
     return index
 
 
-def _chart_score(track: dict, chart_index: dict) -> tuple:
-    """(0–1 score, match dict or None). #1 on a chart → 1.0, last → ~0.3.
-    Title and artist must both match; instrumentals and covers never do."""
-    title = track.get("title") or track.get("name") or ""
-    if re.search(r"instrumental|karaoke|cover|reels sound", title, re.I):
-        return 0.0, None
-    key    = _title_key(title)
-    names  = _artist_names(_artist(track))
-    hit    = next(
-        (h for h in (chart_index.get(key) or []) if names & _artist_names(h["artist"])),
-        None,
-    ) if key else None
-    if not hit:
-        return 0.0, None
-    return 1.0 - 0.7 * (hit["rank"] - 1) / max(hit["size"] - 1, 1), hit
-
-
-# Song mood picks the clip (see choose_clip). Devotional cues take priority,
-# followed by explicit heartbreak cues, metadata and then other title clues.
-_MOOD_ORDER = ("devotional", "sad", "love", "hype", "party")
-_HEARTBREAK_WORDS = {
-    "heartbreak", "heartbroken", "breakup", "bewafa", "bewafai", "judaai",
-    "judai", "toota", "tuta", "toot", "टूटा", "बेवफा", "जुदाई",
-}
-_MOOD_TAGS = {
-    "devotional": {"devotional", "bhakti", "bhajan", "aarti", "spiritual", "gospel"},
-    "sad": {
-        "sad", "emo", "melancholy", "melancholic", "depressing", "heartbreak",
-        "heartbroken", "breakup", "emotional", "lonely", "crying", "sad songs",
-        "sadcore", "midwest emo",
-    },
-    "love": {
-        "love", "romantic", "love songs", "romance", "bollywood romantic",
-        "love song",
-    },
-    "hype": {
-        "phonk", "drift phonk", "trap", "drill", "rage", "hip-hop", "rap",
-        "hip-hop/rap", "punjabi pop",
-    },
-    "party": {
-        "party", "dance", "edm", "house", "club", "dance pop", "dance-pop",
-    },
-}
-_MOOD_WORDS = {
-    "devotional": {
-        "bhajan", "aarti", "chalisa", "mantra", "bhakti", "stuti", "vandana",
-        "katha", "chhath", "chhathi", "maiya", "laxmi", "lakshmi",
-        "भजन", "आरती", "भक्ति", "चालीसा", "छठ",
-    },
-    "sad": {
-        # English
-        "sad", "cry", "crying", "tears", "alone", "lonely", "goodbye",
-        "broken", "hurt", "pain", "lost", "without", "gone", "empty", "sorry",
-        "die", "dying", "ghost", "cold",
-        # Hindi / Urdu / Punjabi (romanised)
-        "tanha", "tanhai", "yaad", "yaadein", "दर्द", "आँसू",
-        "dard", "aansu", "rona", "tadap", "bichad", "bichhad", "alvida",
-        "khamoshi", "adhura", "adhoore", "barbaad", "gham",
-        "akela", "door", "dooriyan", "kho", "bekhayali", "kabira", "channa",
-    },
-    "love": {
-        "love", "lover", "baby", "heart", "kiss", "eyes", "darling",
-        "ishq", "pyaar", "pyar", "mohabbat", "dil", "jaan", "tera", "teri",
-        "sajna", "mahiya", "raanjhana", "humsafar", "tum", "kesariya",
-        "इश्क", "इश्क़", "प्यार", "मोहब्बत",
-    },
-    "hype": {"villain", "phonk", "rage", "war", "demon", "gangsta", "workout", "gym"},
-    "party": {
-        "party", "dance", "nachna", "nacho", "thumka", "daru", "sharaab",
-        "holi", "dj", "naacho", "nach", "नाच", "पार्टी",
-    },
-}
 # Every mood has a clip (moods without one use the fallback clip), so mood
 # no longer changes which song wins, except devotional songs, kept out as
 # before.
@@ -974,34 +665,6 @@ _MOOD_SCORE = {
     "sad": 1.0, "love": 1.0, "hype": 1.0, "party": 1.0, "unknown": 1.0,
     "devotional": 0.0,
 }
-
-
-def _mood_labels(values) -> set[str]:
-    if isinstance(values, str):
-        values = [values]
-    if not isinstance(values, (list, tuple, set)):
-        return set()
-    return {v.strip().lower() for v in values if isinstance(v, str)}
-
-
-def _song_mood(track: dict, chart_hit: Optional[dict] = None) -> str:
-    lastfm = track.get("_lastfm") or {}
-    tags = _mood_labels(lastfm.get("tags") if isinstance(lastfm, dict) else None)
-    tags |= _mood_labels((chart_hit or {}).get("genres"))
-    title = track.get("title") or track.get("name") or ""
-    # Preserve Devanagari vowel signs and treat punctuation as a word break.
-    words = set(re.findall(r"[a-z]+|[\u0900-\u0963]+", str(title).lower()))
-    if tags & _MOOD_TAGS["devotional"] or words & _MOOD_WORDS["devotional"]:
-        return "devotional"
-    if words & _HEARTBREAK_WORDS:
-        return "sad"
-    for mood in _MOOD_ORDER:
-        if tags & _MOOD_TAGS[mood]:
-            return mood
-    for mood in _MOOD_ORDER:
-        if words & _MOOD_WORDS[mood]:
-            return mood
-    return "unknown"
 
 
 def _score_candidate(
@@ -1023,8 +686,8 @@ def _score_candidate(
 
     # B — Instagram Rank Movement (20%)
     prev_rank = _rank_in_previous_run(key, candidate_history)
-    if prev_rank is None:
-        movement_score = 0.5   # new this run — neutral
+    if prev_rank is None or n <= 1:
+        movement_score = 0.5   # No prior rank or no rank range to compare.
     else:
         current_rank = rank_0based + 1   # 1-based
         delta        = prev_rank - current_rank   # positive = moved up
@@ -1098,38 +761,9 @@ def snapshot_mature_reels(state: ReelState) -> ReelState:
     print("\n=== SNAPSHOT MATURE REELS ===")
 
     history = load_history()
-    snapped = failed = 0
-
-    for record in history.get("reels", []):
-        age = _snapshot_age_hours(record, datetime.utcnow())
-        target = _snapshot_target(record, age)
-        if target is None:
-            continue
-
-        reel_id = record["reel_id"]
-        failures = f"snapshot_{target}h_failures"
-        try:
-            insights = _fetch_insights(reel_id)
-        except Exception as exc:
-            failed += 1
-            record[failures] = (record.get(failures) or 0) + 1
-            print(f"  [WARNING] Snapshot {target}h failed for reel {reel_id}: {type(exc).__name__}")
-            continue
-
-        # Recheck after the request in case it crossed a window boundary.
-        fetched = datetime.utcnow()
-        age = _snapshot_age_hours(record, fetched)
-        target = _snapshot_target(record, age)
-        if target is None:
-            continue
-        record[f"snapshot_{target}h"] = {
-            **insights,
-            "fetched_at": fetched.isoformat() + "Z",
-            "age_hours": age,
-            "delayed": age > target + 6,
-        }
-        snapped += 1
-        print(f"  [SNAPPED] reel={reel_id} target={target}h age={age:.2f}h views={insights.get('views')}")
+    snapped, failed = reel_insights.collect_snapshots(
+        history.get("reels", []), fetch=_fetch_insights, utcnow=datetime.utcnow
+    )
 
     if snapped or failed:
         save_history(history)
@@ -1142,49 +776,14 @@ def snapshot_mature_reels(state: ReelState) -> ReelState:
 # SELECT MUSIC  (replaces find_trending_audio)
 # ============================================================
 
-def _parse_catalog(result) -> list:
-    raw = None
-    if isinstance(result, dict):
-        raw = result.get("audio") or result.get("data") or result.get("items")
-    elif isinstance(result, list):
-        raw = result
-    return [
-        item for item in (raw or [])
-        if isinstance(item, dict) and (item.get("audio_id") or item.get("id"))
-    ]
-
-
 def _fetch_meta_catalog() -> list:
-    """Meta /ig_audio candidates, following paging.after for up to
-    AUDIO_MAX_PAGES pages. De-duplicated, order preserved (= trend rank)."""
-    params: Dict[str, Any] = {
-        "ig_user_id": IG_USER_ID,
-        "audio_type": AUDIO_TYPE,
-        "limit":      AUDIO_LIMIT,
-    }
-    tracks, seen = [], set()
-    for page in range(max(AUDIO_MAX_PAGES, 1)):
-        try:
-            result = graph_get("/ig_audio", dict(params))
-        except RuntimeError:
-            if page == 0:
-                raise
-            print(f"  [CATALOG] page {page + 1} failed — keeping {len(tracks)}")
-            break
-        batch = _parse_catalog(result)
-        new = 0
-        for t in batch:
-            tid = str(t.get("audio_id") or t.get("id"))
-            if tid not in seen:
-                seen.add(tid); tracks.append(t); new += 1
-        after = (
-            ((result.get("paging") or {}).get("cursors") or {}).get("after")
-            if isinstance(result, dict) else None
-        )
-        if not after or not new:
-            break
-        params["after"] = after
-    return tracks
+    return fetch_meta_catalog(
+        graph_get,
+        user_id=IG_USER_ID,
+        audio_type=AUDIO_TYPE,
+        limit=AUDIO_LIMIT,
+        max_pages=AUDIO_MAX_PAGES,
+    )
 
 
 def select_music(state: ReelState) -> ReelState:
@@ -1276,7 +875,7 @@ def select_music(state: ReelState) -> ReelState:
         artist = _artist(track)
 
         # Check all three key tiers (meta id, MusicBrainz id, title|artist)
-        rejected = bool(_all_song_keys(track, lastfm) & used_keys)
+        rejected = is_used_song(track, used_keys, lastfm)
 
         if rejected:
             print(f"  REJECTED (already used): '{title}' by {artist} [key={key}]")
@@ -1416,17 +1015,8 @@ def select_music(state: ReelState) -> ReelState:
     if not audio_id:
         raise RuntimeError("Could not find audio ID in selected track.")
 
-    duration_ms = (
-        selected.get("duration_in_ms")
-        or selected.get("duration_ms")
-    )
-    duration_s_field = selected.get("duration")
-
-    if duration_ms is not None:
-        duration = float(duration_ms) / 1000.0
-    elif duration_s_field is not None:
-        duration = float(duration_s_field)
-    else:
+    duration = duration_seconds(selected)
+    if duration is None:
         raise RuntimeError(
             f"No duration found in selected track: "
             f"{json.dumps({k: v for k, v in selected.items() if not k.startswith('_')}, indent=2)}"
@@ -2005,81 +1595,13 @@ def build_video(state: ReelState):
 # UPLOAD VIDEO TO GOOGLE DRIVE & GET PUBLIC URL
 # ============================================================
 
-def _drive_service():
-    """Drive v3 client from the refresh token in the environment."""
-    creds = Credentials(
-        token=None,
-        refresh_token=os.getenv("DRIVE_REFRESH_TOKEN"),
-        client_id=os.getenv("GOOGLE_CLIENT_ID"),
-        client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
-        token_uri="https://oauth2.googleapis.com/token",
-        scopes=["https://www.googleapis.com/auth/drive.file"],
-    )
-    creds.refresh(GoogleRequest())
-    return gdrive_build(
-        "drive",
-        "v3",
-        credentials=creds,
-        cache_discovery=False,
-    )
-
-
 def upload_to_drive(state: ReelState):
 
     print("\n=== UPLOAD TO GOOGLE DRIVE ===")
 
     output = state["output_video"]
 
-    service = _drive_service()
-
-    file_metadata = {
-        "name": Path(output).name,
-    }
-
-    print(f"Uploading {output} to Google Drive...")
-
-    media = MediaFileUpload(
-        output,
-        mimetype="video/mp4",
-        resumable=True,
-    )
-
-    uploaded = (
-        service.files()
-        .create(
-            body=file_metadata,
-            media_body=media,
-            fields="id,name",
-        )
-        .execute()
-    )
-
-    file_id = uploaded.get("id")
-
-    if not file_id:
-        raise RuntimeError(
-            "Google Drive did not return a file ID."
-        )
-
-    print(f"Drive file ID: {file_id}")
-
-    # Make the file publicly readable (anyone with the link)
-    service.permissions().create(
-        fileId=file_id,
-        body={
-            "type": "anyone",
-            "role": "reader",
-        },
-    ).execute()
-
-    # Direct download URL. The drive.usercontent host with confirm=t skips
-    # the "can't scan for viruses" interstitial that the old
-    # drive.google.com/uc link serves for larger files — Meta would fetch
-    # that HTML page instead of the MP4 and the container would fail.
-    public_url = (
-        "https://drive.usercontent.google.com/download"
-        f"?id={file_id}&export=download&confirm=t"
-    )
+    file_id, public_url = DriveClient(_drive_service()).upload_video(output)
 
     print(
         f"\nPublic Drive URL:"
@@ -2379,7 +1901,7 @@ def cleanup_drive(state: ReelState) -> ReelState:
         return state
 
     try:
-        _drive_service().files().delete(fileId=file_id).execute()
+        DriveClient(_drive_service()).delete_file(file_id)
         print(f"  Deleted Drive file {file_id}")
     except Exception as exc:
         print(f"  [WARNING] Could not delete Drive file {file_id}: {exc}")
@@ -2521,11 +2043,7 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
             metadata = result
             title    = result.get("title") or result.get("name")
             artist   = _artist(result) or None
-            dur_ms   = result.get("duration_in_ms") or result.get("duration_ms")
-            if dur_ms is not None:
-                duration = float(dur_ms) / 1000.0
-            elif result.get("duration") is not None:
-                duration = float(result["duration"])
+            duration = duration_seconds(result)
             print(f"  Meta resolved: title='{title}' artist='{artist}' duration={duration}s")
         except Exception as exc:
             print(f"  WARNING: Could not resolve metadata: {exc}")
@@ -2538,7 +2056,7 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
 
         track = metadata
 
-        if _all_song_keys(track) & used_keys:
+        if is_used_song(track, used_keys):
             raise RuntimeError(
                 f"MANUAL mode: '{title}' by {artist} has already been "
                 f"published (matched by title/artist) and cannot be reused."
@@ -2598,18 +2116,14 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
             f"[audio_id={real_id}  score={best_score:.2f}]"
         )
 
-        if _all_song_keys(track) & used_keys:
+        if is_used_song(track, used_keys):
             raise RuntimeError(
                 f"'{raw_input}' (audio_id={real_id}) has already been "
                 f"published and cannot be reused."
             )
 
-        dur_ms = track.get("duration_in_ms") or track.get("duration_ms")
-        if dur_ms is not None:
-            duration = float(dur_ms) / 1000.0
-        elif track.get("duration") is not None:
-            duration = float(track["duration"])
-        else:
+        duration = duration_seconds(track)
+        if duration is None:
             raise RuntimeError(
                 f"Matched track '{raw_input}' has no duration in catalog response."
             )

@@ -1,5 +1,7 @@
 # Reel Builder — Implementation Guide
 
+> Historical guide for the earlier stock-clip pipeline. See the [current project handoff](HANDOFF.md) for V2, the publishing workflow, analytics, and local checks.
+
 > **File:** `reelbuilder.py`  
 > **Purpose:** Fully automated pipeline to build, process, and publish an Instagram Reel from a local asset video using LangGraph, FFmpeg, Meta Graph API, and Google Drive.
 

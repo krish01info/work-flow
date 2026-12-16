@@ -1,0 +1,9 @@
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["doc/reference", "myenv"]
+
+[tool.ruff.lint]
+select = ["F63", "F7", "F82"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

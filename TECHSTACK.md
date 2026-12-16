@@ -1,5 +1,7 @@
 # Tech Stack — Reel Builder
 
+> Historical guide for the earlier stock-clip pipeline. See the [current project handoff](HANDOFF.md) for the active workflows and their dependencies.
+
 > A breakdown of every technology used in `reelbuilder.py`, what role it plays, and how it fits into the pipeline.
 
 ---

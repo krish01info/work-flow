@@ -26,8 +26,8 @@ def metrics_response(path, params):
 class ReelInsightTests(unittest.TestCase):
     def setUp(self):
         self.history = {"reels": []}
-        clock = self.enterContext(patch.object(rb, "datetime", wraps=datetime))
-        clock.utcnow.return_value = NOW
+        self.clock = self.enterContext(patch.object(rb, "datetime", wraps=datetime))
+        self.clock.utcnow.return_value = NOW
         self.enterContext(patch.object(rb, "load_history", return_value=self.history))
         self.save = self.enterContext(patch.object(rb, "save_history"))
         self.graph = self.enterContext(patch.object(rb, "graph_get", side_effect=metrics_response))
@@ -76,6 +76,31 @@ class ReelInsightTests(unittest.TestCase):
         for record in [reel(22.99), reel(120), invalid, missing_id, {}]:
             self.collect(record)
         self.graph.assert_not_called()
+
+    def test_request_crossing_71_hours_records_the_second_snapshot(self):
+        record = reel(70.5)
+        fetched = NOW + timedelta(minutes=30)
+        self.clock.utcnow.side_effect = [NOW, fetched]
+
+        self.collect(record)
+
+        self.assertNotIn("snapshot_24h", record)
+        snapshot = record["snapshot_72h"]
+        self.assertEqual(snapshot["fetched_at"], fetched.isoformat() + "Z")
+        self.assertEqual(snapshot["age_hours"], 71)
+        self.assertFalse(snapshot["delayed"])
+        self.save.assert_called_once_with(self.history)
+
+    def test_request_reaching_120_hours_does_not_save_a_snapshot(self):
+        record = reel(119.5)
+        original = record.copy()
+        self.clock.utcnow.side_effect = [NOW, NOW + timedelta(minutes=30)]
+
+        self.collect(record)
+
+        self.graph.assert_called()
+        self.assertEqual(record, original)
+        self.save.assert_not_called()
 
     def test_age_uses_utc_offset(self):
         record = {"reel_id": "123", "published_at": "2026-12-14T17:30:00+05:30"}
