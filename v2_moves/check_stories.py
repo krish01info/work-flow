@@ -5,12 +5,15 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
+import art2 as art
 import dad2
 import son2
 from openings import opening_for
-from demo import FPS, SECONDS, scene_at
-from stories import generate_story, plan_next
+from demo import FPS, SECONDS, _caption_layout, caption, encoder_args, scene_at
+from stories import CATALOG, extend_story, generate_story, plan_next
+from story_history import normalize_line, story_record
 
 
 MOODS = ("love", "sad", "hype", "party", "unknown", "devotional")
@@ -24,6 +27,37 @@ def signature(story):
 
 
 class StoryChecks(unittest.TestCase):
+    def test_music_extension_keeps_dialogue_and_adds_movement(self):
+        for seconds in range(8, 16):
+            args = encoder_args('unused.mp4', 1, silent=True, seconds=seconds)
+            self.assertIn(f'anullsrc=r=44100:cl=stereo:d={seconds}', args)
+            for mood in MOODS:
+                for number in range(12):
+                    original = generate_story(mood, number)
+                    story = extend_story(original, seconds)
+                    self.assertEqual(story.duration, seconds)
+                    self.assertEqual(story.episode.lines, original.episode.lines)
+                    self.assertEqual(story_record(story), story_record(original))
+                    tracks = story.episode.father, story.episode.son
+                    for cue in range(8, seconds, 2):
+                        self.assertTrue(any(cue in track.times for track in tracks))
+                    scene_at(seconds * FPS - 1, story=story)
+                    with self.assertRaises(ValueError):
+                        scene_at(seconds * FPS, story=story)
+
+    def test_pose_transitions_center_on_story_beats(self):
+        for mood in MOODS:
+            for number in range(12):
+                story = extend_story(generate_story(mood, number), 15)
+                for actor, track in enumerate((story.episode.father, story.episode.son), 2):
+                    for t, gesture in track.cues[1:]:
+                        index = round(t * FPS)
+                        pose = scene_at(index, story=story)[actor]
+                        self.assertAlmostEqual(pose[gesture][0], .5)
+                        self.assertEqual(pose[gesture][1], 0)
+                        self.assertEqual(scene_at(index + 4, story=story)[actor][gesture][0], 1)
+                        self.assertNotIn(gesture, scene_at(index - 4, story=story)[actor])
+
     def test_worker_transfer_and_playback_controls(self):
         for mood in MOODS:
             for number in range(12):
@@ -51,6 +85,45 @@ class StoryChecks(unittest.TestCase):
                 scripts = {tuple((speaker, text) for _, _, speaker, text in s.episode.lines)
                            for s in stories}
                 self.assertEqual(len(scripts), 12)
+
+    def test_each_setup_has_a_distinct_hook(self):
+        # Both endings share a setup. Compare setups the same way history does.
+        seen = {}
+        for mood, premises in CATALOG.items():
+            for premise, setups, _ in premises:
+                for index, setup in enumerate(setups):
+                    with self.subTest(mood=mood, premise=premise, setup=index):
+                        hook = normalize_line(setup[0][3])
+                        self.assertTrue(hook)
+                        self.assertNotIn(hook, seen, f"Hook {hook!r} reused from {seen.get(hook)}")
+                        seen[hook] = (mood, premise, index)
+
+    def test_caption_wrap_prefers_balanced_words(self):
+        self.assertEqual(_caption_layout('WAIT...', 4), (36, ('WAIT...',)))
+        wide = 'WOW WOW WOW WOW WOW WOW'
+        self.assertEqual(_caption_layout(wide, 4), (25, ('WOW WOW WOW', 'WOW WOW WOW')))
+        self.assertEqual(_caption_layout('W' * 24, 4), (25, ('W' * 12, 'W' * 12)))
+
+    def test_caption_bounds_without_rendering(self):
+        texts = {beat[3] for premises in CATALOG.values() for _, setups, endings in premises
+                 for pair in setups + endings for beat in pair}
+        texts.update(('W' * 24, 'WOW WOW WOW WOW WOW WOW', 'W' * 23 + ','))
+        with patch.object(art, 'box') as box, patch.object(art, 'words') as words:
+            for text in texts:
+                for age in (0, .1, .2):
+                    words.reset_mock()
+                    caption(age, [(0, 1, 'SON', text)])
+                    bx, by, right, bottom = box.call_args.args[0]
+                    self.assertEqual(words.call_args_list[0].args[2:4], ('SON', 16))
+                    for call in words.call_args_list[1:]:
+                        x, y, row, size, _, _, stroke = call.args
+                        font = art.face(round(size * art.z))
+                        l, t, r, b = font.getbbox(row, anchor='mm', stroke_width=round(stroke * art.z))
+                        self.assertGreaterEqual(size, 24)
+                        self.assertGreaterEqual(x + l / art.z, 24, text)
+                        self.assertLessEqual(x + r / art.z, 336, text)
+                        self.assertLessEqual(y + b / art.z, 128, text)
+                        self.assertTrue(x + l / art.z > right or y + t / art.z > bottom, text)
 
     def test_timeline_and_character_compatibility(self):
         for mood in MOODS:

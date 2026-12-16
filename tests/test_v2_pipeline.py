@@ -28,6 +28,7 @@ class PipelineChecks(unittest.TestCase):
         stack.enter_context(patch('requests.sessions.Session.request', side_effect=AssertionError('network')))
         stack.enter_context(patch.object(production, 'encode', side_effect=AssertionError('render')))
         self.replace('REEL_RENDERER', 'v2')
+        self.replace('REEL_MAX_DURATION', 15.0)
         self.replace('PUBLISH_REEL', True)
         self.replace('IG_USER_ID', 'test-account')
         self.replace('SELECTION_MODE', 'auto')
@@ -62,21 +63,63 @@ class PipelineChecks(unittest.TestCase):
                 result = rb.build_graph().invoke({'output_video': 'unused.mp4'})
                 self.assertEqual(result['status'], 'PUBLISHED')
                 self.assertEqual(result['selection_mode'], mode)
-                self.assertEqual(result['final_duration'], 8)
+                self.assertEqual(result['final_duration'], 15)
                 self.assertTrue(result['caption'].startswith(result['caption_hook']))
                 self.assertEqual(result['v2_story']['mood'], 'party')
                 record = self.history['reels'][-1]
                 self.assertEqual(record['reel_id'], 'test-reel')
                 self.assertEqual(record['published_at'], result['published_at'])
                 self.assertEqual(record['v2_story'], result['v2_story'])
+                self.assertEqual(record['video_duration_s'], 15)
                 create, publish, comment = self.post.call_args_list
                 self.assertEqual(create.args[0], '/test-account/media')
                 self.assertEqual(publish, call('/test-account/media_publish', {'creation_id': 'test-container'}))
                 self.assertEqual(comment, call('/test-reel/comments', {'message': result['first_comment']}))
                 params = create.args[1]
-                self.assertEqual(json.loads(params['audio_configuration'])['audio_id'], mode)
-                self.assertLess(int(params['thumb_offset']), 8000)
+                self.assertEqual(json.loads(params['audio_configuration']), {
+                    'audio_id': mode, 'audio_volume': 100, 'video_volume': 100,
+                })
+                self.assertLess(int(params['thumb_offset']), result['final_duration'] * 1000)
         self.assertEqual(self.save.call_count, 2)
+
+    def test_v2_duration_uses_whole_seconds_within_track_and_cap(self):
+        cases = ((30, 60, 15), (30, 12.9, 12), (11.99, 15, 11),
+                 (30, 8, 8), (8, 15, 8), (7.99, 15, 8))
+        for duration, cap, expected in cases:
+            with self.subTest(duration=duration, cap=cap), patch.object(rb, 'REEL_MAX_DURATION', cap):
+                with patch.object(rb.subprocess, 'run') as run, patch('builtins.print') as log:
+                    run.return_value.stdout = json.dumps({'v2_story': {'mood': 'love'}, 'final_duration': expected})
+                    rb.prepare_v2({'audio_duration': duration}, plan_only=True)
+                    command = run.call_args.args[0]
+                    self.assertEqual(command[command.index('--seconds') + 1], str(expected))
+                    self.assertNotIn('--render-to', command)
+                    if duration < 8:
+                        self.assertIn('WARNING', log.call_args.args[0])
+                    elif expected > 8:
+                        self.assertIn('unverified', log.call_args.args[0])
+
+    def test_invalid_v2_durations_stop_before_worker(self):
+        with patch.object(rb.subprocess, 'run') as run:
+            for value in (None, True, 'bad', 0, -1, float('inf'), float('nan')):
+                with self.subTest(audio=value), self.assertRaisesRegex(ValueError, 'audio_duration'):
+                    rb.prepare_v2({'audio_duration': value}, plan_only=True)
+                with self.subTest(cap=value), patch.object(rb, 'REEL_MAX_DURATION', value):
+                    with self.assertRaisesRegex(ValueError, 'REEL_MAX_DURATION'):
+                        rb.prepare_v2({'audio_duration': 30}, plan_only=True)
+            with patch.object(rb, 'REEL_MAX_DURATION', 7.99), self.assertRaisesRegex(ValueError, 'at least 8'):
+                rb.prepare_v2({'audio_duration': 30}, plan_only=True)
+            run.assert_not_called()
+
+    def test_worker_duration_mismatch_stops_before_upload(self):
+        with patch.object(rb, 'upload_to_drive') as upload, patch.object(rb.subprocess, 'run') as run:
+            run.return_value.stdout = json.dumps({'v2_story': {'mood': 'party'}, 'final_duration': 8})
+            with self.assertRaisesRegex(RuntimeError, 'expected a 15s story'):
+                rb.build_graph().invoke({'output_video': 'unused.mp4'})
+            command = run.call_args.args[0]
+            self.assertEqual(command[command.index('--seconds') + 1], '15')
+            self.assertIn('--render-to', command)
+            upload.assert_not_called()
+            self.post.assert_not_called()
 
     def test_container_failure_stops_before_publish_and_record(self):
         self.use_offline_story_planning()

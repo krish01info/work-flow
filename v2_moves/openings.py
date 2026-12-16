@@ -102,9 +102,14 @@ def illumination(style, t, power):
     raise ValueError(f"Unknown lighting: {style}")
 
 
-def camera_crop(shot, t, width, height, focus=0, power=0, focus_y=.5):
+def movement_focus(tap, freeze):
+    """Hold zoom between focused poses and follow the foot as its cue fades in."""
+    return tap + freeze, .36 + (.67 - .36) * tap
+
+
+def camera_crop(shot, t, width, height, focus=0, power=0, focus_y=.5, loop_weight=0):
     zoom, x, y = SHOTS[shot]
-    opening = 1 - smooth(.36, 1.42, t)
+    opening = max(1 - smooth(.36, 1.42, t), loop_weight)
     zoom = 1 + (zoom-1)*opening + .14*focus + .018*power*(1-cos(4*pi*t))
     dx, dy = width*(1-1/zoom), height*(1-1/zoom)
     left = dx * (opening*x + (1-opening)*.25)

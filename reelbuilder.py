@@ -2178,16 +2178,29 @@ def _route_selection(state: ReelState) -> str:
 
 def prepare_v2(state: ReelState, *, plan_only=False) -> ReelState:
     """Keep story planning and the exact published metadata in one worker."""
+    audio_duration = state.get("audio_duration")
+    for name, value in (("audio_duration", audio_duration), ("REEL_MAX_DURATION", REEL_MAX_DURATION)):
+        if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be a positive finite number of seconds")
+    if REEL_MAX_DURATION < 8:
+        raise ValueError("REEL_MAX_DURATION must allow at least 8 seconds for V2")
+    seconds = max(8, math.floor(min(15, REEL_MAX_DURATION, audio_duration)))
+    if audio_duration < 8:
+        print(f"WARNING: Track lasts {audio_duration:g}s. Keeping the 8s story, "
+              "but Instagram audio may not cover the full video.")
+    elif seconds > 8:
+        print(f"Extending the V2 story to {seconds}s for Instagram music. "
+              "Song highlight timing is unverified.")
+
     worker = Path(__file__).resolve().parent / "v2_moves" / "production.py"
     args = [sys.executable, "-B", str(worker), "--mood", state.get("song_mood") or "unknown",
-            "--history", str(MUSIC_HISTORY_PATH.resolve())]
+            "--history", str(MUSIC_HISTORY_PATH.resolve()), "--seconds", str(seconds)]
     if not plan_only:
         args.extend(["--render-to", state["output_video"]])
     result = subprocess.run(args, stdout=subprocess.PIPE, check=True, timeout=1800)
     data = json.loads(result.stdout)
-    duration = data["final_duration"]
-    if not data.get("v2_story") or not 0 < duration <= REEL_MAX_DURATION:
-        raise RuntimeError("Invalid V2 story or duration")
+    if not data.get("v2_story") or data.get("final_duration") != seconds:
+        raise RuntimeError(f"Invalid V2 story or duration: expected a {seconds}s story")
     return {**state, **data}
 
 

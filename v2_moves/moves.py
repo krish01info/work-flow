@@ -21,21 +21,23 @@ class Track:
                 raise ValueError("Movement times must increase")
             self.times.append(start)
 
-    def sample(self, t):
+    def sample(self, t, *, centered=False):
         if not isfinite(t) or t < 0:
             raise ValueError("Expected a non-negative playhead time")
-        i = bisect_right(self.times, t) - 1
+        # Anticipate story beats without advancing the gesture's own clock.
+        blend_time = t + self.fade / 2 if centered else t
+        i = bisect_right(self.times, blend_time) - 1
         start, name = self.cues[i]
         if i == 0:
             return {name: (1.0, t)}
         duration = self.fade
         if i + 1 < len(self.times):
             duration = min(duration, self.times[i + 1] - start)
-        weight = smooth(0, duration, t - start)
+        weight = smooth(0, duration, blend_time - start)
         previous, old_name = self.cues[i - 1]
         active = {}
         if weight < 1 and old_name != name:
             active[old_name] = (1 - weight, t - previous)
-        active[name] = (weight if old_name != name else 1.0, t - start)
+        active[name] = (weight if old_name != name else 1.0, max(0, t - start))
         return active
 

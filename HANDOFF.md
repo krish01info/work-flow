@@ -1,6 +1,6 @@
 # Instagram Reels project handoff
 
-Updated on 16 December 2026. Start with the [roadmap](doc/ROADMAP.md) for content progress, maintenance phases, and the next hosted checks.
+Updated on 16 December 2026. Start with the [roadmap](doc/ROADMAP.md) for content progress and the next hosted checks.
 
 ## Publishing and analytics
 
@@ -10,7 +10,8 @@ Updated on 16 December 2026. Start with the [roadmap](doc/ROADMAP.md) for conten
 
 ## Video renderers
 
-- GitHub Actions defaults to V2. [The V2 worker](v2_moves/production.py) plans a story using the song mood and reel history, resolves movement and camera cues, renders an eight-second video, and checks its streams, dimensions, frame count, and duration.
+- GitHub Actions defaults to V2. For both music routes, [Reel Builder](reelbuilder.py) requests 8–15 whole seconds based on catalog length and the configured cap. [The V2 worker](v2_moves/production.py) keeps the eight-second dialogue timeline, adds animated reactions for any remaining time, and checks both streams, dimensions, frame count and duration. Standalone planning defaults to eight seconds.
+- Instagram attaches the song to a silent video. The [Audio API](https://developers.facebook.com/docs/instagram-platform/content-publishing/audio-api/) documents track ID and volume controls. The pipeline has no verified song start offset or chorus timing. Check published playback before judging sync.
 - [OpenRouter story writing](v2_moves/ai_stories.py) is optional during rendering. The [local story catalog](v2_moves/stories.py) supplies the deterministic fallback. Compatibility checks use offline planning and mocked OpenRouter responses.
 - The workflow also supports the stock-clip renderer with `REEL_RENDERER=clips`. The [clip manifest](assets/clips/clips.json) defines the mood, framing, timing, and audio boost for each clip.
 
@@ -44,7 +45,7 @@ before editing.
 
 After approval, implement the change and run python check_project.py check.
 Report what changed, what passed or failed, and what remains unverified.
-Update the roadmap when the task completes a roadmap item or phase.
+Update the roadmap when the task completes a roadmap item.
 Follow the repository rules for Git, credentials, and publishing.
 ```
 
@@ -64,6 +65,7 @@ test results separate from GitHub-hosted and live publishing results.
 
 ## Verification still due
 
+- **Step 7 remains open.** On the next published V2 Reel, compare the saved `video_duration_s` with playback. The history field `duration_s` is the full catalog track length. Record when the main musical phrase starts, whether it finishes before replay, and whether the picture or audio jumps at the loop. Use the [roadmap checklist](doc/ROADMAP.md#next-checkpoint).
 - Run the compatibility workflow on GitHub after the changes reach the repository. Confirm that unattended hosting fits the ₹0 budget.
 - Verify live OpenRouter responses, Instagram playback, and watch-time collection. Review the expanded V2 animation library when a demo is requested.
 - See the [implementation guide](IMPLEMENTATION.md) and [tech stack guide](TECHSTACK.md) for historical background on the earlier stock-clip pipeline.

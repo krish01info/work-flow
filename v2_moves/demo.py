@@ -2,7 +2,7 @@
 import argparse
 import json
 import math
-from functools import partial
+from functools import lru_cache, partial
 from multiprocessing import Pool
 from pathlib import Path
 import subprocess
@@ -16,7 +16,7 @@ from episodes import EPISODES
 from dad2 import dad
 from son2 import son
 from room2 import room
-from openings import camera_crop, illumination, opening_for
+from openings import camera_crop, illumination, movement_focus, opening_for
 from stories import DURATION, plan_next
 from story_history import story_record
 
@@ -25,20 +25,50 @@ FPS = 30
 SECONDS = DURATION
 
 
+@lru_cache(maxsize=256)
+def _caption_layout(text, quality):
+    """Reserve 24 units per side on the 360-wide canvas, including the outline."""
+    def half_width(row, size):
+        font = a.face(size * quality)
+        left, _, right, _ = font.getbbox(row, anchor='mm', stroke_width=3 * quality)
+        return max(-left, right) / quality
+
+    for size in range(36, 27, -1):
+        if half_width(text, size) <= 156:
+            return size, (text,)
+
+    # Use the left edge for the speaker badge so a second row stays above faces.
+    # Prefer the most balanced word break. A long unbroken token may need splitting.
+    choices = []
+    for i, char in enumerate(text):
+        if char.isspace():
+            rows = text[:i].rstrip(), text[i:].lstrip()
+            if all(rows):
+                widest = max(half_width(row, 25) for row in rows)
+                if widest <= 125:
+                    choices.append((widest, rows))
+    if choices:
+        return 25, min(choices)[1]
+    middle = len(text) // 2
+    return 25, (text[:middle], text[middle:])
+
+
 def caption(t, lines):
     for start, stop, who, text in lines:
         if start <= t < stop:
-            age = t - start
-            scale = .87 + .13 * smooth(0, .12, age) + .04 * math.exp(-6*age)*math.sin(23*age)
+            size, rows = _caption_layout(text, a.z)
+            size *= .96 + .04 * smooth(0, .12, t - start)
             color = Y if who == 'DAD' else T
-            n = 36
-            while a.face(n*a.z).getlength(text) > 310*a.z and n > 12:
-                n -= 1
-            size = n*scale
-            a.box([158,61,202,80], K, K, 1, 5)
-            a.words(180,69,who,13,color)
-            a.words(180,105,text,size,K,K,3)
-            a.words(180,102,text,size,W,K,2.7)
+            if len(rows) == 1:
+                bx, by, x, y = 180, 69, 180, 102
+            else:
+                bx, by, x, y = 51, 91, 211, 74
+            a.box([bx-27, by-11, bx+27, by+11], K, K, 1, 5)
+            a.words(bx, by, who, 16, color)
+            for row in rows:
+                a.words(x, y+2, row, size, K, K, 3)
+                a.words(x, y, row, size, W, K, 2.7)
+                y += 34
             break
 
 
@@ -46,7 +76,7 @@ def scene_at(index, first_video=0, story=None):
     """Resolve all actor, setting and lighting controls without drawing."""
     if type(index) is not int or index < 0:
         raise ValueError('Expected a non-negative frame index')
-    which, local = divmod(index, SECONDS*FPS)
+    which, local = divmod(index, (story.duration if story else SECONDS)*FPS)
     t = local / FPS
     if story is None:
         if which >= len(EPISODES):
@@ -59,18 +89,55 @@ def scene_at(index, first_video=0, story=None):
             raise ValueError('Frame outside story')
         episode, opening = story.episode, story.opening
         expressions = story.expressions_at(t)
-    father = episode.father.sample(t)
-    child = episode.son.sample(t)
-    power = max((smooth(start-.05, start+.21, t) * (1-smooth(end-.18, end, t))
+    father = episode.father.sample(t, centered=story is not None)
+    child = episode.son.sample(t, centered=story is not None)
+    # Bring the lights up on the reveal, keeping the legacy demo unchanged.
+    light_time = t + .21 if story is not None else t + .05
+    power = max((smooth(start, start+.26, light_time) * (1-smooth(end-.18, end, t))
                  for start, end in episode.lights), default=0.0)
     power = illumination(opening.lighting, t, power)
     return t, opening, father, child, expressions, power, episode.lines
 
 
-def frame(index, quality=4, first_video=0, story=None):
+def _return_pose(current, opening, weight):
+    """Blend toward the initial cue, including when the last gesture repeats it."""
+    pose = {name: (amount * (1 - weight), age) for name, (amount, age) in current.items()}
+    first = next(iter(opening))
+    retained, age = pose.get(first, (0, 0))
+    pose[first] = (retained + weight, age * (1 - weight))
+    return pose
+
+
+def playback_scene_at(index, first_video=0, story=None):
+    """Ease single stories toward frame zero without replaying the opening caption."""
     t, opening, father, child, expressions, power, lines = scene_at(index, first_video, story)
+    # The first frame of the next play completes the return. Keep the last frame moving.
+    weight = smooth(story.duration - .5, story.duration, t) if story is not None else 0.0
+    if weight:
+        _, _, dad_start, son_start, faces_start, light_start, _ = scene_at(0, first_video, story)
+        father = _return_pose(father, dad_start, weight)
+        child = _return_pose(child, son_start, weight)
+        if weight >= .5:
+            expressions = faces_start
+        power = a.mix(power, light_start, weight)
+    return t, opening, father, child, expressions, power, lines, weight
+
+
+def _room_time(t, story):
+    """Wrap party beams through zero on replay by shifting clocks in the unlit gap."""
+    if story is not None and len(story.episode.lights) > 1:
+        first, second = story.episode.lights[:2]
+        if first[0] == 0 and t >= (first[1] + second[0]) / 2:
+            return t - story.duration
+    return t
+
+
+def frame(index, quality=4, first_video=0, story=None):
+    t, opening, father, child, expressions, power, lines, loop_weight = playback_scene_at(
+        index, first_video, story
+    )
     a.init(quality)
-    room(t, power, opening.location, opening.palette)
+    room(_room_time(t, story), power, opening.location, opening.palette)
     dad(t, father, expressions[0])
     son(t, child, expressions[1])
     # Small accents draw the eye to the movement that motivates the cut.
@@ -87,9 +154,9 @@ def frame(index, quality=4, first_video=0, story=None):
         a.e(247,189,5,5,P if t%1 < .65 else '#a92656')
         a.words(278,188,'REC',16,W)
     # Ease in on the tap or the startled pause. Keep the captions screen-fixed.
-    focus = max(tap, father.get('freeze',(0,))[0])
+    focus, focus_y = movement_focus(tap, father.get('freeze', (0,))[0])
     w,h = a.im.size
-    crop = camera_crop(opening.shot, t, w, h, focus, power, .67 if tap else .36)
+    crop = camera_crop(opening.shot, t, w, h, focus, power, focus_y, loop_weight)
     if crop != (0, 0, w, h):
         a.im = a.im.resize((w,h),Image.Resampling.BICUBIC,box=crop)
         a.d = ImageDraw.Draw(a.im)
@@ -115,8 +182,8 @@ def next_video_number(history_path=BASE.parent / 'assets' / 'music_history.json'
     return len(read_reels(history_path))
 
 
-def encoder_args(output, episodes, *, silent):
-    audio = (['-f', 'lavfi', '-i', f'anullsrc=r=44100:cl=stereo:d={episodes * SECONDS}']
+def encoder_args(output, episodes, *, silent, seconds=SECONDS):
+    audio = (['-f', 'lavfi', '-i', f'anullsrc=r=44100:cl=stereo:d={episodes * seconds}']
              if silent else ['-stream_loop', str(episodes-1), '-i', str(BASE/'beat.wav')])
     return ['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24',
             '-s','1080x1920','-r',str(FPS),'-i','-', *audio,
@@ -127,8 +194,9 @@ def encoder_args(output, episodes, *, silent):
 
 def encode(output, story, first_video, *, silent):
     episodes = 1 if story else len(EPISODES)
-    args = encoder_args(output, episodes, silent=silent)
-    count = episodes*SECONDS*FPS
+    seconds = story.duration if story else SECONDS
+    args = encoder_args(output, episodes, silent=silent, seconds=seconds)
+    count = episodes*seconds*FPS
     start = time.monotonic()
     draw = partial(render_frame, first_video=first_video, story=story)
     with Pool(4) as workers, subprocess.Popen(args,stdin=subprocess.PIPE) as encoder:

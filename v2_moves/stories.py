@@ -1,4 +1,4 @@
-"""Plan an eight-second Reel without drawing, writing history or making requests."""
+"""Plan a short Reel without drawing, writing history or making requests."""
 from bisect import bisect_right
 from dataclasses import dataclass, replace
 from math import isfinite
@@ -16,6 +16,16 @@ from stories_feeling import STORIES as FEELING
 CATALOG = {**ENERGY, **FEELING}
 BEAT_TIMES = (0.0, 1.5, 3.0, 5.5)
 DURATION = 8
+MAX_DURATION = 15
+# Music-only reactions after the dialogue. Keep quieter stories gentle.
+REACTIONS = {
+    'party': (('disco', 'film'), ('shuffle', 'bounce'), ('bhangra', 'headbang'), ('wink', 'laugh')),
+    'hype': (('kick', 'double_take'), ('shuffle', 'bounce'), ('robot', 'film'), ('clap', 'laugh')),
+    'unknown': (('tap', 'glance'), ('nod', 'sway'), ('disco', 'film'), ('wink', 'laugh')),
+    'love': (('listen', 'sway'), ('nod', 'glance'), ('wave', 'selfie'), ('wink', 'laugh')),
+    'sad': (('listen', 'clutch'), ('nod', 'glance'), ('listen', 'lean_in'), ('nod', 'clutch')),
+    'devotional': (('nod', 'sway'), ('listen', 'glance'), ('nod', 'lean_in'), ('listen', 'clutch')),
+}
 # The prompt and the punchline belong to the same premise. Never mix unrelated pairs.
 LIGHTS = {
     'party': ((0, 1.46), (3, 8)),
@@ -37,11 +47,48 @@ class Story:
     opening: Opening
     episode: Episode
     expressions: tuple
+    duration: int = DURATION
 
     def expressions_at(self, t):
-        if not isfinite(t) or not 0 <= t < DURATION:
+        if not isfinite(t) or not 0 <= t < self.duration:
             raise ValueError('Playhead outside the story')
+        if t >= DURATION:
+            # Let poses drive expressions once the spoken punchline is over.
+            return None, None
         return self.expressions[bisect_right(BEAT_TIMES, t) - 1]
+
+
+def extend_story(story, seconds):
+    """Keep all four lines at their original pace and continue moving to the music."""
+    if type(seconds) is not int or not DURATION <= seconds <= MAX_DURATION:
+        raise ValueError('Expected a whole number of seconds from 8 to 15')
+    if seconds == story.duration:
+        return story
+    episode = story.episode
+    reactions = REACTIONS[story.mood]
+    # Rotate the starting move for different stories, consistently across retries.
+    offset = sum(map(ord, story.story_id)) % len(reactions)
+    last_pair = tuple(next(name for t, name in reversed(track.cues) if t < DURATION)
+                      for track in (episode.father, episode.son))
+    if reactions[offset] == last_pair:
+        offset += 1
+    cues = [(t, reactions[(offset + i) % len(reactions)])
+            for i, t in enumerate(range(DURATION, seconds, 2))]
+
+    def extend(track, library, actor):
+        moves = [(t, name) for t, name in track.cues if t < DURATION]
+        for t, pair in cues:
+            if pair[actor] != moves[-1][1]:
+                moves.append((t, pair[actor]))
+        return Track(library, moves, fade=track.fade)
+
+    lights = LIGHTS[story.mood]
+    if lights and seconds > DURATION:
+        lights = (*lights, (DURATION, seconds - .1))
+    return replace(story, duration=seconds, episode=replace(
+        episode, lights=lights,
+        father=extend(episode.father, dad2.MOVES, 0),
+        son=extend(episode.son, son2.MOVES, 1)))
 
 
 def _track(library, beats, actor):

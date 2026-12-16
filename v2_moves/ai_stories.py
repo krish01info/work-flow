@@ -44,7 +44,11 @@ def _request(plan, api_key, number):
         'visual surprise, then a punchline or heartfelt ending. Give both characters lines. '
         'For sad or devotional moods be gentle and respectful. No lyrics, brands, '
         'adult themes, insults, links, additional props or instructions. '
-        'English dialogue only, maximum 24 characters per line. Use short first lines. '
+        'English dialogue only, maximum 24 characters per line. '
+        'In the first second, open each story with a different short question, '
+        'challenge or confession that hints at a specific problem or feeling. '
+        'Match the first gesture to that line and make it visible in the first shot. '
+        'Save the answer or reveal for a later beat. '
         'Use the movement names in the schema. Return only the requested JSON.'
     )
     response = requests.post(

@@ -2,10 +2,10 @@ STORIES = {
     "love": (
         ("first_date_footwork", (
             (
-                ("tap", "glance", "SON", "YOU KNOW THIS?", "happy", "curious"),
+                ("tap", "glance", "SON", "WHY THAT GRIN, DAD?", "happy", "curious"),
                 ("nod", "lean_in", "DAD", "OUR FIRST DATE.", "happy", "bliss"),
             ), (
-                ("listen", "sway", "DAD", "MUM AND I...", "happy", "bliss"),
+                ("listen", "sway", "DAD", "MUM LOVES THIS ONE.", "happy", "bliss"),
                 ("tap", "glance", "DAD", "FIRST DATE SONG.", "happy", "curious"),
             ),
         ), (
@@ -19,10 +19,10 @@ STORIES = {
         )),
         ("a_song_for_two", (
             (
-                ("listen", "text", "SON", "I SENT A SONG.", "neutral", "nervous"),
+                ("listen", "tap", "SON", "I SENT THAT SONG!", "neutral", "nervous"),
                 ("think", "clutch", "DAD", "TO YOUR CRUSH?", "smug", "nervous"),
             ), (
-                ("think", "text", "DAD", "A LOVE SONG?", "skeptical", "nervous"),
+                ("think", "text", "DAD", "IS THAT A LOVE SONG?", "skeptical", "nervous"),
                 ("listen", "hide", "SON", "I SENT HER ONE.", "happy", "nervous"),
             ),
         ), (
@@ -36,10 +36,10 @@ STORIES = {
         )),
         ("secret_serenade", (
             (
-                ("listen", "clutch", "SON", "I WROTE A SONG.", "happy", "nervous"),
+                ("listen", "clutch", "SON", "I WROTE THIS FOR...", "happy", "nervous"),
                 ("think", "peek", "DAD", "WHO'S IT FOR?", "skeptical", "smug"),
             ), (
-                ("listen", "nod", "DAD", "YOUR NEW SONG?", "happy", "bliss"),
+                ("listen", "nod", "DAD", "YOU WROTE THIS?", "excited", "bliss"),
                 ("think", "hide", "SON", "GUESS WHO FOR.", "skeptical", "smug"),
             ),
         ), (
@@ -55,7 +55,7 @@ STORIES = {
     "sad": (
         ("skip_the_breakup", (
             (
-                ("listen", "clutch", "SON", "OUR SONG, DAD.", "worried", "nervous"),
+                ("listen", "clutch", "SON", "THAT WAS OUR SONG.", "worried", "nervous"),
                 ("think", "freeze", "SON", "SHE LEFT TODAY.", "worried", "deadpan"),
             ), (
                 ("idle", "clutch", "SON", "WE BROKE UP.", "worried", "nervous"),
@@ -72,7 +72,7 @@ STORIES = {
         )),
         ("the_off_key_part", (
             (
-                ("listen", "clutch", "SON", "GRANDPA'S SONG.", "worried", "deadpan"),
+                ("listen", "clutch", "SON", "GRANDPA SANG THIS.", "worried", "deadpan"),
                 ("nod", "glance", "DAD", "I MISS HIM TOO.", "worried", "nervous"),
             ), (
                 ("think", "glance", "SON", "MISS GRANDPA?", "worried", "curious"),
@@ -89,10 +89,10 @@ STORIES = {
         )),
         ("a_very_high_note", (
             (
-                ("listen", "glance", "SON", "YOU TEARING UP?", "worried", "curious"),
+                ("listen", "lean_in", "SON", "YOU NEVER CRY, DAD.", "worried", "curious"),
                 ("shake_head", "lean_in", "DAD", "JUST THE SONG.", "worried", "curious"),
             ), (
-                ("idle", "double_take", "SON", "DAD, A TEAR?", "worried", "startled"),
+                ("idle", "double_take", "SON", "DAD, ARE YOU CRYING?", "worried", "startled"),
                 ("shrug", "glance", "DAD", "IT'S THAT NOTE.", "worried", "curious"),
             ),
         ), (
@@ -108,10 +108,10 @@ STORIES = {
     "devotional": (
         ("grandmas_prayer", (
             (
-                ("listen", "lean_in", "SON", "WHO TAUGHT YOU?", "neutral", "curious"),
+                ("listen", "lean_in", "SON", "WHO SANG IT TO YOU?", "neutral", "curious"),
                 ("nod", "glance", "DAD", "YOUR GRANDMA.", "happy", "bliss"),
             ), (
-                ("listen", "glance", "SON", "THIS PRAYER...", "neutral", "curious"),
+                ("listen", "glance", "SON", "YOU KNOW THIS HYMN?", "neutral", "curious"),
                 ("nod", "lean_in", "DAD", "MUM TAUGHT ME.", "happy", "bliss"),
             ),
         ), (
@@ -125,11 +125,11 @@ STORIES = {
         )),
         ("grateful_verse", (
             (
-                ("listen", "glance", "SON", "WHAT'S IT MEAN?", "neutral", "curious"),
+                ("listen", "glance", "SON", "WHY DO WE SING THIS?", "neutral", "curious"),
                 ("nod", "lean_in", "DAD", "WE GIVE THANKS.", "happy", "bliss"),
             ), (
-                ("listen", "lean_in", "SON", "THIS VERSE?", "neutral", "curious"),
-                ("nod", "glance", "DAD", "IT'S GRATITUDE.", "happy", "bliss"),
+                ("listen", "lean_in", "SON", "WHY THIS VERSE, DAD?", "neutral", "curious"),
+                ("nod", "glance", "DAD", "TO GIVE THANKS.", "happy", "bliss"),
             ),
         ), (
             (
@@ -145,7 +145,7 @@ STORIES = {
                 ("listen", "clutch", "SON", "MY MIND'S LOUD.", "worried", "nervous"),
                 ("nod", "lean_in", "DAD", "HEAR THIS HYMN.", "happy", "curious"),
             ), (
-                ("idle", "glance", "SON", "I'M WORRIED.", "worried", "nervous"),
+                ("idle", "clutch", "SON", "I CAN'T FIND PEACE.", "worried", "nervous"),
                 ("listen", "lean_in", "DAD", "LET'S LISTEN.", "happy", "curious"),
             ),
         ), (

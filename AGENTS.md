@@ -3,10 +3,9 @@
 Start with the [project handoff](HANDOFF.md) for the current pipeline and local checks. Use the [project roadmap](doc/ROADMAP.md) to track work.
 
 - Use the original step numbers for the 10-step content roadmap.
-- Use phase numbers for the six repository maintenance phases. Work on one phase at a time in the order the user requests.
 
 1. Read the roadmap’s progress tracker and next checkpoint before starting a task. Check the current files and test results against the tracker.
-2. After completing a roadmap task or maintenance phase, update the corresponding tracker with the date, what changed, what passed, and what remains unverified. Preserve the original plan and starting statuses.
+2. After completing a roadmap task, update the progress tracker with the date, what changed, what passed, and what remains unverified. Preserve the original plan and starting statuses.
 3. Distinguish local checks from GitHub-hosted runs and live Instagram results. Mark work complete only when the evidence supports it.
 
 ## Project layout

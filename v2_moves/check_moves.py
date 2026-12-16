@@ -2,10 +2,13 @@
 import unittest
 from unittest.mock import Mock, patch
 from contextlib import ExitStack
-from demo import FPS, next_video_number
+from demo import FPS, SECONDS, _room_time, next_video_number, playback_scene_at, scene_at
 from episodes import EPISODES
 from moves import Track
-from openings import LOCATIONS, PALETTES, SHOTS, camera_crop, opening_for, tint_table, illumination
+from openings import (
+    LOCATIONS, PALETTES, SHOTS, camera_crop, illumination, movement_focus, opening_for, tint_table,
+)
+from stories import CATALOG, MAX_DURATION, extend_story, generate_story
 import art2
 import dad2
 import son2
@@ -13,11 +16,75 @@ import room2
 
 
 class MovementChecks(unittest.TestCase):
+    def test_story_loop_returns_to_opening_without_restarting_captions(self):
+        def crop(scene):
+            t, opening, dad, _, _, power, _, weight = scene
+            focus, anchor = movement_focus(dad.get('tap', (0,))[0], dad.get('freeze', (0,))[0])
+            return camera_crop(opening.shot, t, 1080, 1920, focus, power, anchor, weight)
+
+        stories = [generate_story(mood, i) for mood in CATALOG for i in range(12)]
+        for base in stories:
+            for seconds in range(SECONDS, MAX_DURATION + 1):
+                story = extend_story(base, seconds)
+                start = playback_scene_at(0, story=story)
+                end = story.duration * FPS
+                cutoff = end - FPS // 2
+                self.assertEqual(playback_scene_at(cutoff, story=story),
+                                 (*scene_at(cutoff, story=story), 0))
+                previous = 0
+                for index in range(cutoff + 1, end):
+                    scene = playback_scene_at(index, story=story)
+                    self.assertEqual(scene[0], index / FPS)
+                    self.assertEqual(scene[6], story.episode.lines)
+                    self.assertTrue(previous < scene[7] < 1)
+                    previous = scene[7]
+                    for pose in scene[2:4]:
+                        self.assertAlmostEqual(sum(w for w, _ in pose.values()), 1)
+                        self.assertTrue(all(0 <= w <= 1 and age >= 0 for w, age in pose.values()))
+                for pose, initial in zip(scene[2:4], start[2:4]):
+                    weight, age = pose[next(iter(initial))]
+                    self.assertGreater(weight, .98)
+                    self.assertLess(age, .12)
+                self.assertEqual(scene[4], start[4])
+                self.assertAlmostEqual(scene[5], start[5], delta=.02)
+                for a, b in zip(crop(scene), crop(start)):
+                    self.assertLess(abs(a - b), 16)
+
+    def test_party_lights_wrap_in_dark_gap_and_demo_keeps_its_own_ending(self):
+        story = generate_story('party', 0)
+        self.assertEqual(_room_time(0, story), 0)
+        self.assertAlmostEqual(_room_time(story.duration - 1 / FPS, story), -1 / FPS)
+        shifted = next(i for i in range(story.duration * FPS) if _room_time(i / FPS, story) < 0)
+        for index in (shifted - 1, shifted):
+            self.assertEqual(playback_scene_at(index, story=story)[5], 0)
+        for end in range(1, len(EPISODES) + 1):
+            last = end * SECONDS * FPS - 1
+            self.assertEqual(playback_scene_at(last), (*scene_at(last), 0))
+
     def test_crossfade(self):
         track = Track(dad2.MOVES, [(0, 'idle'), (1, 'tap')], fade=.25)
         self.assertEqual(track.sample(.5), {'idle': (1, .5)})
         self.assertEqual(track.sample(1.125), {'idle': (.5, 1.125), 'tap': (.5, .125)})
         self.assertEqual(track.sample(1.25), {'tap': (1, .25)})
+
+    def test_camera_follows_freeze_and_tap_without_a_zoom_dip(self):
+        for first, second in (('freeze', 'tap'), ('tap', 'freeze')):
+            track = Track(dad2.MOVES, [(0, first), (5.5, second)])
+            tops = []
+            for index in range(165, 174):
+                t = index / FPS
+                pose = track.sample(t)
+                focus, anchor = movement_focus(
+                    pose.get('tap', (0,))[0], pose.get('freeze', (0,))[0],
+                )
+                _, top, _, bottom = camera_crop('wide', t, 1080, 1920, focus, focus_y=anchor)
+                self.assertAlmostEqual(bottom - top, 1920 / 1.14)
+                tops.append(top)
+            self.assertEqual(tops, sorted(tops, reverse=first == 'tap'))
+            travel = abs(tops[-1] - tops[0])
+            self.assertAlmostEqual(travel, (1920 - 1920 / 1.14) * (.67 - .36))
+            # At 30 fps, no single frame should cover a quarter of the full pan.
+            self.assertLess(max(abs(b - a) for a, b in zip(tops, tops[1:])), travel / 4)
 
     def test_bad_cues(self):
         for cues in [[], [(1, 'tap')], [(0, 'fly')], [(0, 'idle'), (0, 'tap')]]:

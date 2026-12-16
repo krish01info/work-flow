@@ -6,8 +6,8 @@ STORIES = {
             "chorus_workout",
             (
                 (
-                    ("squat", "glance", "SON", "HOW MANY SQUATS?", "stern", "curious"),
-                    ("nod", "tap", "DAD", "TILL IT ENDS.", "smug", "smug"),
+                    ("squat", "double_take", "SON", "MORE SQUATS?!", "stern", "startled"),
+                    ("nod", "tap", "DAD", "TILL THE SONG ENDS.", "smug", "smug"),
                 ),
                 (
                     ("squat", "lean_in", "SON", "WHEN DO WE REST?", "stern", "nervous"),
@@ -33,7 +33,7 @@ STORIES = {
                     ("wink", "nod", "DAD", "YOU GO FIRST.", "wink", "bliss"),
                 ),
                 (
-                    ("listen", "sway", "SON", "BEAT MY MOVES.", "skeptical", "smug"),
+                    ("arms_crossed", "sway", "SON", "BEAT THIS, DAD!", "skeptical", "smug"),
                     ("salute", "headbang", "DAD", "CHALLENGE ON.", "smug", "bliss"),
                 ),
             ),
@@ -52,11 +52,11 @@ STORIES = {
             "human_alarm",
             (
                 (
-                    ("idle", "peek", "SON", "DAD? YOU AWAKE?", "sleepy", "curious"),
+                    ("idle", "peek", "SON", "DAD, IT'S NOON!", "sleepy", "startled"),
                     ("shake_head", "tap", "DAD", "FIVE MORE MINS.", "sleepy", "smug"),
                 ),
                 (
-                    ("nod", "glance", "SON", "NAPPING AGAIN?", "sleepy", "deadpan"),
+                    ("nod", "lean_in", "SON", "WAS THAT A SNORE?", "sleepy", "deadpan"),
                     ("shrug", "tap", "DAD", "RESTING MY EYES.", "sleepy", "smug"),
                 ),
             ),
@@ -77,11 +77,11 @@ STORIES = {
             "wedding_rehearsal",
             (
                 (
-                    ("think", "text", "SON", "WEDDING TODAY!", "neutral", "curious"),
+                    ("think", "bounce", "SON", "WEDDING SOLO, DAD?", "neutral", "curious"),
                     ("scold", "nod", "DAD", "NO SHOWING OFF.", "stern", "deadpan"),
                 ),
                 (
-                    ("listen", "lean_in", "SON", "WEDDING DANCE?", "skeptical", "curious"),
+                    ("listen", "lean_in", "SON", "WEDDING DUET?", "skeptical", "curious"),
                     ("arms_crossed", "shrug", "DAD", "KEEP IT SIMPLE.", "stern", "deadpan"),
                 ),
             ),
@@ -100,7 +100,7 @@ STORIES = {
             "solo_photobomb",
             (
                 (
-                    ("idle", "selfie", "SON", "SOLO VIDEO, DAD.", "neutral", "stern"),
+                    ("salute", "selfie", "SON", "DAD, OUT OF FRAME!", "smug", "stern"),
                     ("nod", "tap", "DAD", "I'LL STAY BACK.", "wink", "bliss"),
                 ),
                 (
@@ -127,7 +127,7 @@ STORIES = {
                     ("shuffle", "tap", "SON", "AND... FREEZE!", "happy", "smug"),
                 ),
                 (
-                    ("disco", "headbang", "DAD", "WHO CAN HOLD IT?", "happy", "bliss"),
+                    ("disco", "headbang", "DAD", "CAN YOU FREEZE?", "happy", "bliss"),
                     ("bhangra", "nod", "SON", "HOLD THAT POSE!", "excited", "smug"),
                 ),
             ),
@@ -148,11 +148,11 @@ STORIES = {
             "dad_knows_the_intro",
             (
                 (
-                    ("idle", "tap", "SON", "BRAND NEW SONG!", "neutral", "bliss"),
+                    ("arms_crossed", "tap", "SON", "NEW SONG. GUESS IT!", "skeptical", "smug"),
                     ("listen", "glance", "DAD", "NEW, HUH?", "skeptical", "curious"),
                 ),
                 (
-                    ("think", "tap", "SON", "JUST DROPPED.", "neutral", "smug"),
+                    ("think", "tap", "SON", "IT DROPPED TODAY!", "neutral", "smug"),
                     ("listen", "lean_in", "DAD", "THAT INTRO...", "skeptical", "curious"),
                 ),
             ),
@@ -175,7 +175,7 @@ STORIES = {
                     ("arms_crossed", "tap", "SON", "FINE. PAUSED.", "neutral", "angry"),
                 ),
                 (
-                    ("facepalm", "sway", "DAD", "CAN WE PAUSE IT?", "worried", "bliss"),
+                    ("facepalm", "sway", "DAD", "PAUSE IT. PLEASE.", "worried", "bliss"),
                     ("listen", "tap", "SON", "DONE.", "neutral", "deadpan"),
                 ),
             ),
@@ -194,7 +194,7 @@ STORIES = {
             "last_percent",
             (
                 (
-                    ("listen", "clutch", "SON", "ONE PERCENT!", "worried", "nervous"),
+                    ("listen", "clutch", "SON", "1% BATTERY!", "worried", "nervous"),
                     ("think", "tap", "SON", "ONE LAST SONG.", "neutral", "bliss"),
                 ),
                 (
