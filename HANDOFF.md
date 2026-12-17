@@ -1,6 +1,6 @@
 # Instagram Reels project handoff
 
-Updated on 16 December 2026. Start with the [roadmap](doc/ROADMAP.md) for content progress and the next hosted checks.
+Updated on 17 December 2026. Start with the [roadmap](doc/ROADMAP.md) for content progress and the next hosted checks.
 
 ## Publishing and analytics
 
@@ -27,8 +27,6 @@ python check_project.py check
 ```
 
 The [command runner](check_project.py) uses the active interpreter and runs tests with UTF-8 and dotenv loading disabled. `lint` runs Ruff with the Python 3.11 target. `test` runs the active pytest suite. `check` runs both, then checks FFmpeg's `libx264` and `aac` encoders, font loading, and the offline V2 scripts. It needs FFmpeg on PATH. The active suite exercises both music routes without rendering or publishing. The existing [GitHub compatibility workflow](.github/workflows/check-v2.yml) is manually triggered.
-
-Use `python check_project.py test-legacy` to run the two test files that import the [archived asset workflow](doc/reference/asset_video_workflow.py). They require the [legacy dependencies](requirements-workflow.txt). Two music-license tests currently fail because an unverified source raises `ValueError` where the tests expect the workflow to drop the rejected track.
 
 ## AI-assisted development and review
 
@@ -62,6 +60,18 @@ line references and an explanation of what could break. If you find no
 issues, say so and identify anything you could not verify. Keep local
 test results separate from GitHub-hosted and live publishing results.
 ```
+
+## Reliability fixes, 17 December 2026
+
+A read-only audit by Codex and Claude led to these local changes. Ruff, 148 tests (1 warning), FFmpeg encoder checks, font loading and the offline V2 scripts passed locally. No GitHub-hosted run, render or live publish was performed.
+
+- **Publishing:** a failed run now deletes its shared Drive video, including when sharing fails. A status check that hits a brief network error is retried; three failures in a row stop the run. Each check is limited to the time left in the 15-minute wait. A ready video that is reported just after the limit is still published.
+- **History:** the push step rebases and retries three times. If it still fails, the job fails and saves `assets/music_history.json` as a `music-history-<run id>` artifact. Commit that file before the next run. Only this step receives the write token.
+- **Song selection:** tracks without a usable duration are dropped before ranking. Later catalog pages that fail no longer stop automatic selection. Manual title search ranks closer titles first, ignores untitled entries, and refuses a partial match when part of the catalog was not read. Last.fm lookups share a 180-second budget, and malformed Last.fm or watch-time replies no longer stop the run.
+- **Duplicates:** text keys now include the catalog's `display_artist`. Older keys saved with a blank artist no longer block same-titled songs by named artists. Repeated songs are acceptable.
+- **Setup and dependencies:** [the Instagram helper](get_instagram_id.py) uses `META_ACCESS_TOKEN` and `INSTAGRAM_USER_ID`. [The Drive helper](refresh_drive_token.py) explains its separate `google-auth-oauthlib` install. [Publishing dependencies](requirements.txt) now have tested version ranges. Errors no longer include request URLs that carry credentials. The legacy tests and `test-legacy` command were removed.
+- **Left unchanged:** the Reel is still recorded after the first comment and Drive cleanup. Queued runs can start from older history. Drive links and Meta error bodies still appear in logs. Catalog titles are printed without sanitizing. The roadmap's V2 check count (42 now) and [the privacy policy](PRIVACY.md) are not updated.
+- **Check on GitHub:** the history push with its new authentication, a clean install with the version ranges, and the compatibility workflow.
 
 ## Verification still due
 

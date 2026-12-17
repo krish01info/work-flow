@@ -47,10 +47,18 @@ class DriveClient:
             raise RuntimeError("Google Drive did not return a file ID.")
 
         print(f"Drive file ID: {file_id}")
-        self._service.permissions().create(
-            fileId=file_id,
-            body={"type": "anyone", "role": "reader"},
-        ).execute()
+        try:
+            self._service.permissions().create(
+                fileId=file_id,
+                body={"type": "anyone", "role": "reader"},
+            ).execute()
+        except Exception:
+            # The caller never receives this ID, so remove the file here.
+            try:
+                self.delete_file(file_id)
+            except Exception as cleanup_error:
+                print(f"[WARNING] Could not delete Drive file {file_id}: {cleanup_error}")
+            raise
 
         # Keep the direct download URL for Instagram's fetch, including confirm=t.
         public_url = (

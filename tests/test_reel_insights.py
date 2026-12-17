@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import reelbuilder as rb
 
@@ -26,8 +26,9 @@ def metrics_response(path, params):
 class ReelInsightTests(unittest.TestCase):
     def setUp(self):
         self.history = {"reels": []}
-        self.clock = self.enterContext(patch.object(rb, "datetime", wraps=datetime))
+        self.clock = Mock()
         self.clock.utcnow.return_value = NOW
+        self.enterContext(patch.object(rb, "_utcnow", lambda: self.clock.utcnow()))
         self.enterContext(patch.object(rb, "load_history", return_value=self.history))
         self.save = self.enterContext(patch.object(rb, "save_history"))
         self.graph = self.enterContext(patch.object(rb, "graph_get", side_effect=metrics_response))

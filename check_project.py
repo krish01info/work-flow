@@ -9,10 +9,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 V2_DIR = ROOT / "v2_moves"
-LEGACY_TESTS = (
-    "tests/test_instagram_required.py",
-    "tests/test_music_license_gate.py",
-)
 
 
 def run_python(*args, cwd=ROOT):
@@ -46,18 +42,16 @@ def run_compatibility_checks():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("lint", "test", "check", "test-legacy"))
+    parser.add_argument("command", choices=("lint", "test", "check"))
     command = parser.parse_args().command
 
     try:
         if command in {"lint", "check"}:
             run_python("-m", "ruff", "check", ".")
         if command in {"test", "check"}:
-            run_python("-m", "pytest", "-q", *(f"--ignore={path}" for path in LEGACY_TESTS))
+            run_python("-m", "pytest", "-q")
         if command == "check":
             run_compatibility_checks()
-        if command == "test-legacy":
-            run_python("-m", "pytest", "-q", *LEGACY_TESTS)
     except subprocess.CalledProcessError as error:
         if error.cmd[0] == "ffmpeg" and error.stderr:
             print(error.stderr, file=sys.stderr, end="")

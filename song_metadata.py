@@ -29,7 +29,12 @@ def track_artist(track: dict) -> str:
 
 def _text_key(track: dict) -> str:
     title  = normalize_text(track.get("title") or track.get("name") or "")
-    artist = normalize_text(track.get("artist") or "")
+    if not title:
+        # An artist alone is not a song identity; all_song_keys skips this key.
+        return "text:|"
+    # Meta's catalog sends display_artist. Older keys saved with a blank artist
+    # no longer block a same-titled song by a named artist (user decision).
+    artist = normalize_text(track_artist(track))
     return f"text:{title}|{artist}"
 
 

@@ -134,7 +134,8 @@ class PipelineChecks(unittest.TestCase):
                 self.get.return_value = {'status_code': status}
                 with self.assertRaisesRegex(RuntimeError, 'Instagram container failed'):
                     rb.build_graph().invoke({'output_video': 'unused.mp4'})
-                self.get.assert_called_once_with('/test-container', {'fields': 'status_code,status'})
+                self.get.assert_called_once_with(
+                    '/test-container', {'fields': 'status_code,status'}, timeout=60.0)
                 self.post.assert_called_once()
                 self.assertEqual(self.post.call_args.args[0], '/test-account/media')
                 self.save.assert_not_called()

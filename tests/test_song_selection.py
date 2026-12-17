@@ -171,7 +171,7 @@ def test_auto_still_saves_candidate_history_before_rejecting_missing_duration(se
     history, graph_get, save_history = selection
     graph_get.return_value = [{"audio_id": "101", "title": "Night Shift"}]
 
-    with pytest.raises(RuntimeError, match="No duration found in selected track"):
+    with pytest.raises(RuntimeError, match="No candidate has a usable duration"):
         rb.select_music({})
 
     assert history["candidate_history"][-1]["candidates"] == [{"key": "meta:101", "rank": 1}]
@@ -225,7 +225,8 @@ def test_manual_numeric_id_uses_resolved_audio_id_and_duration(selection, monkey
     result = rb.resolve_manual_audio({})
 
     assert result["audio_id"] == "102"
-    assert result["audio_duration"] == 0.0
+    # A zero millisecond field is unusable, so the seconds field is used.
+    assert result["audio_duration"] == 20.0
     assert graph_get.call_args.args[0] == "/101"
 
 

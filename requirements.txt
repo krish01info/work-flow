@@ -1,7 +1,9 @@
 # reelbuilder.py dependencies
-langgraph
-python-dotenv
-requests
-google-auth
-google-auth-httplib2
-google-api-python-client
+# Lower bounds are the versions the local checks pass with (17 Dec 2026).
+# Upper bounds stop a new major release from breaking the daily run.
+langgraph>=1.2.10,<2
+python-dotenv>=1.2.2,<2
+requests>=2.34.2,<3
+google-auth>=2.56.3,<3
+google-auth-httplib2>=0.4.2,<0.5
+google-api-python-client>=2.200.0,<3

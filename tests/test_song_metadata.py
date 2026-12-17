@@ -15,11 +15,20 @@ def test_deduplication_preserves_all_identity_tiers():
     assert not all_song_keys({})
 
 
-def test_display_artist_fallback_preserves_stored_text_keys():
+def test_display_artist_is_part_of_the_text_key():
     track = {"name": "Night Shift", "display_artist": " A. Name "}
 
     assert track_artist(track) == "A. Name"
-    assert song_key(track) == "text:night shift|"
+    assert song_key(track) == "text:night shift|a name"
+
+
+def test_same_title_by_different_display_artists_gets_different_keys():
+    first = {"title": "Home", "display_artist": "Artist A"}
+    second = {"title": "Home", "display_artist": "Artist B"}
+
+    assert all_song_keys(first) != all_song_keys(second)
+    # An old key saved with a blank artist no longer blocks a named artist.
+    assert "text:home|" not in all_song_keys(second)
 
 
 def test_chart_match_requires_a_matching_artist_and_excludes_covers():

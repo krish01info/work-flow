@@ -7,7 +7,7 @@ import math
 import random
 import shutil
 import subprocess
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TypedDict, Optional, Dict, Any, List
 
@@ -120,6 +120,12 @@ META_AUDIO_CREATE_FIELD = os.getenv(
 
 # Last.fm API key (optional — set as GitHub secret LASTFM_API_KEY)
 LASTFM_API_KEY = os.getenv("LASTFM_API_KEY", "").strip()
+# Total time allowed for new Last.fm lookups in one run. Enrichment is
+# optional, so slow responses must not eat into rendering and publishing.
+LASTFM_TIME_BUDGET_SECONDS = float(os.getenv("LASTFM_TIME_BUDGET_SECONDS", "180"))
+
+# Longest wait for Instagram to finish processing the uploaded video.
+CONTAINER_MAX_WAIT_SECONDS = 15 * 60
 
 # ── Scoring weights (must sum to 1.0) ─────────────────────
 # Override via env vars in generate-video.yml if needed.
@@ -187,6 +193,11 @@ CANDIDATE_HISTORY_WINDOW = int(os.getenv("CANDIDATE_HISTORY_WINDOW", "10"))
 # "manual" — caller supplies an explicit audio_id
 SELECTION_MODE  = os.getenv("SELECTION_MODE",  "auto").strip().lower()
 MANUAL_AUDIO_ID = os.getenv("MANUAL_AUDIO_ID", "").strip()
+
+
+def _utcnow() -> datetime:
+    """Current UTC time without tzinfo, matching the saved history format."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 # ============================================================
@@ -291,9 +302,13 @@ GRAPH_BASE = "https://graph.facebook.com"
 
 def graph_get(
     path: str,
-    params: Optional[Dict[str, Any]] = None
+    params: Optional[Dict[str, Any]] = None,
+    timeout: Optional[float] = None,
 ):
-    return InstagramGraphClient(GRAPH_BASE, GRAPH_VERSION, META_ACCESS_TOKEN).get(path, params)
+    client = InstagramGraphClient(GRAPH_BASE, GRAPH_VERSION, META_ACCESS_TOKEN)
+    if timeout is None:
+        return client.get(path, params)
+    return client.get(path, params, timeout=timeout)
 
 
 def graph_post(
@@ -410,6 +425,7 @@ def _enrich_lastfm(
     title: str,
     artist: str,
     api_key: str,
+    deadline: Optional[float] = None,
 ) -> Optional[dict]:
     """
     Fetch track metadata from Last.fm track.getInfo.
@@ -428,48 +444,72 @@ def _enrich_lastfm(
         "autocorrect": 1,
     }
 
+    def _timeout() -> float:
+        # Never let one lookup run past the run's Last.fm budget.
+        if deadline is None:
+            return 10.0
+        return max(0.0, min(10.0, deadline - time.monotonic()))
+
     def _call() -> Optional[dict]:
         try:
+            timeout = _timeout()
+            if timeout < 1:
+                return None
             resp = requests.get(
                 "https://ws.audioscrobbler.com/2.0/",
                 params=params,
-                timeout=10,
+                timeout=timeout,
             )
             if resp.status_code == 429:
+                if _timeout() < 3:
+                    return None      # no time left to wait and retry
                 time.sleep(2)
                 resp = requests.get(
                     "https://ws.audioscrobbler.com/2.0/",
                     params=params,
-                    timeout=10,
+                    timeout=max(_timeout(), 1.0),
                 )
             return resp.json()
         except Exception as exc:
-            print(f"  [LASTFM] HTTP error for '{title}': {exc}")
+            # The message can include the request URL and its API key.
+            print(f"  [LASTFM] HTTP error for '{title}': {type(exc).__name__}")
             return None
 
     body = _call()
-    if body is None or "error" in body or "track" not in body:
+    if not isinstance(body, dict) or "error" in body:
+        return None
+    t = body.get("track")
+    if not isinstance(t, dict):
         return None
 
-    t = body["track"]
+    def _count(value) -> Optional[int]:
+        # Last.fm sends counts as strings; treat anything unusable as missing.
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return None
+        return number if number > 0 else None
 
-    playcount = int(t.get("playcount") or 0) or None
-    listeners = int(t.get("listeners") or 0) or None
-    tags      = [
-        tag["name"]
-        for tag in t.get("toptags", {}).get("tag", [])[:5]
-        if tag.get("name")
+    toptags = t.get("toptags")
+    raw_tags = toptags.get("tag") if isinstance(toptags, dict) else None
+    if isinstance(raw_tags, dict):      # a single tag arrives as an object
+        raw_tags = [raw_tags]
+    tags = [
+        tag["name"].strip()
+        for tag in (raw_tags if isinstance(raw_tags, list) else [])[:5]
+        if isinstance(tag, dict) and isinstance(tag.get("name"), str) and tag["name"].strip()
     ]
-    release_date = (
-        (t.get("album") or {}).get("releasedate", "")
-    ).strip() or None
+    album = t.get("album")
+    release_date = album.get("releasedate") if isinstance(album, dict) else None
+    release_date = (release_date.strip() or None) if isinstance(release_date, str) else None
+    mbid = t.get("mbid")
 
     return {
-        "cached_at":    datetime.utcnow().isoformat() + "Z",
+        "cached_at":    _utcnow().isoformat() + "Z",
         "provider":     "lastfm",
-        "mbid":         t.get("mbid") or None,
-        "playcount":    playcount,
-        "listeners":    listeners,
+        "mbid":         mbid if isinstance(mbid, str) and mbid else None,
+        "playcount":    _count(t.get("playcount")),
+        "listeners":    _count(t.get("listeners")),
         "tags":         tags,
         "release_date": release_date,
     }
@@ -505,20 +545,24 @@ def _persistence_score(
         return 0.0
 
     window = candidate_history[-CANDIDATE_HISTORY_WINDOW:]
-    ranks  = []
+    rank_scores = []
 
     for run in window:
-        for c in run.get("candidates", []):
+        candidates = run.get("candidates", [])
+        for c in candidates:
             if c["key"] == key:
-                ranks.append(c["rank"])   # 1-based
+                # Score each rank against the size of the list it came from,
+                # so a smaller catalog today cannot push this below zero.
+                size = max(len(candidates), c["rank"])
+                rank_scores.append(1.0 - (c["rank"] - 1) / max(size - 1, 1))
                 break
 
-    if not ranks:
+    if not rank_scores:
         return 0.0
 
-    freq           = len(ranks) / len(window)                      # 0–1
-    avg_rank_score = 1.0 - ((sum(ranks) / len(ranks) - 1) / max(n - 1, 1))
-    return (freq + avg_rank_score) / 2.0
+    freq           = len(rank_scores) / len(window)                # 0–1
+    avg_rank_score = sum(rank_scores) / len(rank_scores)
+    return max(0.0, min(1.0, (freq + avg_rank_score) / 2.0))
 
 
 def _engagement_rate(snapshot: dict) -> Optional[float]:
@@ -597,7 +641,7 @@ def load_chart_index(history: dict) -> Dict[str, List[Dict[str, Any]]]:
     Cached in music_history.json for 12 h. Never raises.
     """
     cache = history.setdefault("chart_cache", {})
-    now   = datetime.utcnow()
+    now   = _utcnow()
     index: Dict[str, Dict[str, Any]] = {}
 
     for cc in CHART_COUNTRIES:
@@ -759,7 +803,7 @@ def snapshot_mature_reels(state: ReelState) -> ReelState:
 
     history = load_history()
     snapped, failed = reel_insights.collect_snapshots(
-        history.get("reels", []), fetch=_fetch_insights, utcnow=datetime.utcnow
+        history.get("reels", []), fetch=_fetch_insights, utcnow=_utcnow
     )
 
     if snapped or failed:
@@ -773,13 +817,14 @@ def snapshot_mature_reels(state: ReelState) -> ReelState:
 # SELECT MUSIC  (replaces find_trending_audio)
 # ============================================================
 
-def _fetch_meta_catalog() -> list:
+def _fetch_meta_catalog(status: Optional[dict] = None) -> list:
     return fetch_meta_catalog(
         graph_get,
         user_id=IG_USER_ID,
         audio_type=AUDIO_TYPE,
         limit=AUDIO_LIMIT,
         max_pages=AUDIO_MAX_PAGES,
+        status=status,
     )
 
 
@@ -810,7 +855,7 @@ def select_music(state: ReelState) -> ReelState:
 
     # ── Step B: Record candidate ranks for this run ───────────
     # (used for rank-movement and persistence scoring in future runs)
-    run_at = datetime.utcnow().isoformat() + "Z"
+    run_at = _utcnow().isoformat() + "Z"
     current_run_candidates = [
         {"key": _song_key(t), "rank": idx + 1}   # 1-based
         for idx, t in enumerate(all_tracks)
@@ -823,6 +868,9 @@ def select_music(state: ReelState) -> ReelState:
     if not LASTFM_API_KEY:
         print("  LASTFM_API_KEY not set — skipping enrichment (non-fatal).")
 
+    lastfm_deadline = time.monotonic() + LASTFM_TIME_BUDGET_SECONDS
+    budget_reported = False
+
     for track in all_tracks:
         key    = _song_key(track)
         title  = track.get("title") or track.get("name") or ""
@@ -830,12 +878,15 @@ def select_music(state: ReelState) -> ReelState:
 
         # Check cache first
         cached = history.get("lastfm_cache", {}).get(key)
-        if cached:
-            cached_at  = datetime.fromisoformat(
-                cached["cached_at"].replace("Z", "+00:00")
-            ).replace(tzinfo=None)
-            age_days   = (datetime.utcnow() - cached_at).days
-            if age_days <= LASTFM_CACHE_TTL_DAYS:
+        if isinstance(cached, dict):
+            try:
+                cached_at = datetime.fromisoformat(
+                    cached["cached_at"].replace("Z", "+00:00")
+                ).replace(tzinfo=None)
+                age_days = (_utcnow() - cached_at).days
+            except (KeyError, AttributeError, TypeError, ValueError):
+                age_days = None      # damaged entry: fetch it again
+            if age_days is not None and age_days <= LASTFM_CACHE_TTL_DAYS:
                 track["_lastfm"] = cached
                 print(
                     f"  [CACHE] '{title}'"
@@ -843,9 +894,17 @@ def select_music(state: ReelState) -> ReelState:
                 )
                 continue
 
-        # Fetch from Last.fm
-        if LASTFM_API_KEY:
-            track["_lastfm"] = _enrich_lastfm(title, artist, LASTFM_API_KEY)
+        # Fetch from Last.fm, within the run's time budget
+        if LASTFM_API_KEY and time.monotonic() >= lastfm_deadline:
+            if not budget_reported:
+                print(
+                    f"  [LASTFM] {LASTFM_TIME_BUDGET_SECONDS:g}s budget used — "
+                    "remaining songs score without new Last.fm data."
+                )
+                budget_reported = True
+            track["_lastfm"] = None
+        elif LASTFM_API_KEY:
+            track["_lastfm"] = _enrich_lastfm(title, artist, LASTFM_API_KEY, lastfm_deadline)
             if track["_lastfm"]:
                 history.setdefault("lastfm_cache", {})[key] = track["_lastfm"]
                 print(
@@ -889,22 +948,41 @@ def select_music(state: ReelState) -> ReelState:
 
     print(f"  {len(fresh)} candidate(s) remain after exclusions.")
 
+    # ── Step D1: Usable length only ───────────────────────────
+    # A track without a usable duration cannot be rendered, so drop it
+    # before ranking instead of failing after it wins.
+    usable = []
+    for track in fresh:
+        title = track.get("title") or track.get("name") or "Unknown"
+        seconds = duration_seconds(track)
+        if seconds is None:
+            print(f"  SKIPPED (no usable duration): '{title}'")
+        elif seconds > MAX_SONG_SECONDS:
+            print(f"  SKIPPED (too long, {seconds / 60:.0f} min): '{title}'")
+        else:
+            usable.append(track)
+    if not usable:
+        history.setdefault("candidate_history", []).append({
+            "run_at":     run_at,
+            "candidates": current_run_candidates,
+        })
+        history["candidate_history"] = (
+            history["candidate_history"][-CANDIDATE_HISTORY_WINDOW:]
+        )
+        save_history(history)
+        raise RuntimeError(
+            "No candidate has a usable duration of at most "
+            f"{MAX_SONG_SECONDS}s. Cannot build a video without track length."
+        )
+    fresh = usable
+
     # ── Step D2: Real songs only ──────────────────────────────
     # Meta's list starts with licensed songs (preview link, no download)
     # and pads the rest with its royalty-free Sound Collection, which
     # nobody searches for. Library tracks are a last resort.
     print("\n--- Real-song Filter ---")
-    real = []
-    for track in fresh:
-        title  = track.get("title") or track.get("name") or "Unknown"
-        dur_ms = track.get("duration_in_ms") or track.get("duration_ms") or 0
-        if _is_library_track(track):
-            continue
-        if dur_ms and dur_ms / 1000 > MAX_SONG_SECONDS:
-            print(f"  SKIPPED (too long, {dur_ms / 60000:.0f} min): '{title}'")
-            continue
-        real.append(track)
-    print(f"  {len(real)} real song(s), {len(fresh) - len(real)} library/long track(s) dropped.")
+    real = [track for track in fresh if not _is_library_track(track)]
+    print(f"  {len(real)} real song(s), {len(fresh) - len(real)} library track(s) dropped.")
     if real:
         fresh = real
     else:
@@ -1592,13 +1670,20 @@ def build_video(state: ReelState):
 # UPLOAD VIDEO TO GOOGLE DRIVE & GET PUBLIC URL
 # ============================================================
 
+# The shared Drive file from this run, until cleanup_drive has handled it.
+# main() deletes it if a later step fails, so it is never left public.
+_pending_drive_file_id: Optional[str] = None
+
+
 def upload_to_drive(state: ReelState):
+    global _pending_drive_file_id
 
     print("\n=== UPLOAD TO GOOGLE DRIVE ===")
 
     output = state["output_video"]
 
     file_id, public_url = DriveClient(_drive_service()).upload_video(output)
+    _pending_drive_file_id = file_id
 
     print(
         f"\nPublic Drive URL:"
@@ -1721,28 +1806,55 @@ def create_reel_container(state: ReelState):
 # WAIT FOR CONTAINER
 # ============================================================
 
+def _sleep_until(deadline: float, seconds: float) -> None:
+    """Sleep up to `seconds`, but never past the monotonic deadline."""
+    time.sleep(max(0.0, min(seconds, deadline - time.monotonic())))
+
+
 def wait_for_container(state: ReelState):
 
     print("\n=== WAIT FOR INSTAGRAM PROCESSING ===")
 
     container_id = state["container_id"]
 
-    # FIX 4:
-    # Increased from 60 -> 90 attempts (15 minutes total).
-    # Added elapsed time logging so you can see how long Meta is taking.
+    # Up to 90 checks, 10 s apart, within a 15-minute wall-clock limit.
+    # A brief network error is retried; only several in a row stop the run.
+    # A FINISHED reply that arrives just after the limit is still published:
+    # the video is ready and the job has time left (user decision, 2026-12-17).
     max_attempts = 90
+    max_wait_seconds = CONTAINER_MAX_WAIT_SECONDS
+    max_network_failures = 3
 
-    start_time = time.time()
+    start_time = time.monotonic()
+    network_failures = 0
 
     for attempt in range(max_attempts):
 
-        result = graph_get(
-            f"/{container_id}",
-            {
-                "fields":
-                    "status_code,status"
-            },
-        )
+        if time.monotonic() - start_time >= max_wait_seconds:
+            break
+
+        try:
+            # Never let one status request run past the wait limit.
+            remaining = max_wait_seconds - (time.monotonic() - start_time)
+            result = graph_get(
+                f"/{container_id}",
+                {
+                    "fields":
+                        "status_code,status"
+                },
+                timeout=max(1.0, min(60.0, remaining)),
+            )
+        except requests.RequestException as exc:
+            network_failures += 1
+            print(
+                f"[{attempt + 1}/{max_attempts}] network error "
+                f"({network_failures}/{max_network_failures}): {exc}"
+            )
+            if network_failures >= max_network_failures:
+                raise
+            _sleep_until(start_time + max_wait_seconds, 10)
+            continue
+        network_failures = 0
 
         status_code = result.get(
             "status_code"
@@ -1752,7 +1864,7 @@ def wait_for_container(state: ReelState):
             "status"
         )
 
-        elapsed = time.time() - start_time
+        elapsed = time.monotonic() - start_time
 
         print(
             f"[{attempt + 1}/{max_attempts}] "
@@ -1780,11 +1892,11 @@ def wait_for_container(state: ReelState):
                 )
             )
 
-        time.sleep(10)
+        _sleep_until(start_time + max_wait_seconds, 10)
 
     raise TimeoutError(
         "Instagram container did not finish "
-        "within 15 minutes (90 attempts)."
+        "within 15 minutes."
     )
 
 
@@ -1835,7 +1947,7 @@ def publish_reel(state: ReelState):
     return {
         **state,
         "media_id": media_id,
-        "published_at": datetime.utcnow().isoformat() + "Z",
+        "published_at": _utcnow().isoformat() + "Z",
         "status": "PUBLISHED",
     }
 
@@ -1897,13 +2009,21 @@ def cleanup_drive(state: ReelState) -> ReelState:
         print("  No Drive file from this run — nothing to delete.")
         return state
 
+    _delete_drive_file(file_id)
+    return state
+
+
+def _delete_drive_file(file_id: str) -> None:
+    """Best-effort delete that never raises, so it cannot hide another error."""
+    global _pending_drive_file_id
     try:
         DriveClient(_drive_service()).delete_file(file_id)
         print(f"  Deleted Drive file {file_id}")
     except Exception as exc:
         print(f"  [WARNING] Could not delete Drive file {file_id}: {exc}")
-
-    return state
+    finally:
+        if _pending_drive_file_id == file_id:
+            _pending_drive_file_id = None
 
 
 # ============================================================
@@ -1924,7 +2044,7 @@ def record_new_reel(state: ReelState) -> ReelState:
         print("Dry run — PUBLISH_REEL=false. Skipping record.")
         return state
 
-    published_at = state.get("published_at") or datetime.utcnow().isoformat() + "Z"
+    published_at = state.get("published_at") or _utcnow().isoformat() + "Z"
     audio_meta = state.get("audio_metadata") or {}
     lastfm     = audio_meta.get("_lastfm")
     key        = _song_key(audio_meta, lastfm)
@@ -1961,7 +2081,8 @@ def record_new_reel(state: ReelState) -> ReelState:
 
     # Register all three key tiers so the song can never be selected again
     used = set(history.get("used_song_keys", []))
-    used.add(key)
+    if key != "text:|":      # an empty title+artist key would block every untitled song
+        used.add(key)
     used |= _all_song_keys(audio_meta, lastfm)
     history["used_song_keys"] = sorted(used)
 
@@ -2063,7 +2184,8 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
     else:
         print(f"\n  Fetching Meta /ig_audio catalog to find: '{raw_input}'")
 
-        all_tracks = _fetch_meta_catalog()
+        catalog_status: Dict[str, Any] = {}
+        all_tracks = _fetch_meta_catalog(catalog_status)
 
         if not all_tracks:
             raise RuntimeError(
@@ -2076,9 +2198,16 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
         best_track  = None
         best_score  = 0.0
 
+        if not query_norm:
+            raise RuntimeError(
+                f"MANUAL mode: '{raw_input}' has no letters or numbers to search for."
+            )
+
         for t in all_tracks:
             t_title = t.get("title") or t.get("name") or ""
             t_norm  = _normalise(t_title)
+            if not t_norm:                     # untitled entries never match
+                continue
 
             if t_norm == query_norm:           # exact match
                 best_track = t
@@ -2086,10 +2215,23 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
                 break
 
             if query_norm in t_norm or t_norm in query_norm:   # substring
-                score = len(query_norm) / max(len(t_norm), 1)
+                # Shorter over longer, so the score is 0–1 whichever contains
+                # the other ("Love" for "Love Story" scores 0.4, not 2.5).
+                score = (
+                    min(len(query_norm), len(t_norm))
+                    / max(len(query_norm), len(t_norm))
+                )
                 if score > best_score:
                     best_track = t
                     best_score = score
+
+        if best_score < 1.0 and not catalog_status.get("complete", True):
+            # The exact title could be on the page that failed to load.
+            raise RuntimeError(
+                f"MANUAL mode: no exact match for '{raw_input}' and part of "
+                "Meta's catalog failed to load, so a closer match may be missing. "
+                "Run the workflow again."
+            )
 
         if best_track is None or best_score < 0.5:
             available = "\n    ".join(
@@ -2295,9 +2437,15 @@ def main():
 
     app = build_graph()
 
-    final_state = app.invoke(
-        initial_state
-    )
+    try:
+        final_state = app.invoke(
+            initial_state
+        )
+    finally:
+        # A step after the upload failed, so cleanup_drive never ran.
+        if _pending_drive_file_id:
+            print("\n=== CLEAN UP DRIVE AFTER FAILURE ===")
+            _delete_drive_file(_pending_drive_file_id)
 
     print(
         "\n=========================================="

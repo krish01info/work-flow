@@ -80,14 +80,21 @@ def snapshot_status(reel, target: int) -> str:
 
 def _parse_insights(result: dict) -> Dict[str, Any]:
     # Response: {"data": [{"name": "views", "values": [{"value": N}]}, ...]}
+    # Skip entries with an unexpected shape instead of failing the snapshot.
     data: Dict[str, Any] = {}
-    raw = result.get("data", [])
+    raw = result.get("data", []) if isinstance(result, dict) else None
     if isinstance(raw, list):
         for item in raw:
-            name   = item.get("name") or item.get("id", "")
-            values = item.get("values", [])
-            if values:
-                data[name] = values[-1].get("value")
+            if not isinstance(item, dict):
+                continue
+            name = item.get("name") or item.get("id")
+            if not isinstance(name, str) or not name:
+                continue
+            values = item.get("values")
+            if isinstance(values, list) and values:
+                last = values[-1]
+                if isinstance(last, dict) and "value" in last:
+                    data[name] = last["value"]
             elif "value" in item:
                 data[name] = item["value"]
     return data

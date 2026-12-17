@@ -111,3 +111,69 @@ def test_cleanup_failure_warns_without_stopping_the_run(drive_service, capsys):
 
     assert rb.cleanup_drive(state) is state
     assert "[WARNING] Could not delete Drive file test-file: delete failed" in capsys.readouterr().out
+
+
+def test_sharing_error_deletes_the_unshared_file(drive_service, media_upload):
+    service, _ = drive_service
+    service.files.return_value.create.return_value.execute.return_value = {"id": "test-file"}
+    error = OSError("sharing failed")
+    service.permissions.return_value.create.return_value.execute.side_effect = error
+
+    with pytest.raises(OSError) as raised:
+        rb.upload_to_drive({"output_video": "reel.mp4"})
+
+    assert raised.value is error
+    service.files.return_value.delete.assert_called_once_with(fileId="test-file")
+
+
+def test_sharing_error_keeps_original_error_when_delete_also_fails(drive_service, media_upload):
+    service, _ = drive_service
+    service.files.return_value.create.return_value.execute.return_value = {"id": "test-file"}
+    error = OSError("sharing failed")
+    service.permissions.return_value.create.return_value.execute.side_effect = error
+    service.files.return_value.delete.return_value.execute.side_effect = OSError("delete failed")
+
+    with pytest.raises(OSError) as raised:
+        rb.upload_to_drive({"output_video": "reel.mp4"})
+
+    assert raised.value is error
+
+
+def test_failed_run_after_upload_still_deletes_the_drive_file(drive_service, media_upload, monkeypatch):
+    service, _ = drive_service
+    service.files.return_value.create.return_value.execute.return_value = {"id": "test-file"}
+    error = RuntimeError("Instagram container failed")
+
+    class FailingGraph:
+        def invoke(self, state):
+            rb.upload_to_drive({"output_video": "reel.mp4"})
+            raise error
+
+    monkeypatch.setattr(rb, "validate_environment", lambda: None)
+    monkeypatch.setattr(rb, "REEL_RENDERER", "v2")
+    monkeypatch.setattr(rb, "build_graph", FailingGraph)
+
+    with pytest.raises(RuntimeError) as raised:
+        rb.main()
+
+    assert raised.value is error
+    service.files.return_value.delete.assert_called_once_with(fileId="test-file")
+    assert rb._pending_drive_file_id is None
+
+
+def test_successful_cleanup_is_not_repeated_after_the_run(drive_service, media_upload, monkeypatch):
+    service, _ = drive_service
+    service.files.return_value.create.return_value.execute.return_value = {"id": "test-file"}
+
+    class PublishingGraph:
+        def invoke(self, state):
+            uploaded = rb.upload_to_drive({"output_video": "reel.mp4"})
+            return rb.cleanup_drive(uploaded)
+
+    monkeypatch.setattr(rb, "validate_environment", lambda: None)
+    monkeypatch.setattr(rb, "REEL_RENDERER", "v2")
+    monkeypatch.setattr(rb, "build_graph", PublishingGraph)
+
+    rb.main()
+
+    service.files.return_value.delete.assert_called_once_with(fileId="test-file")

@@ -40,7 +40,9 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # Keep the write token out of Git config while dependencies and the
+          # builder run. Only the history step below receives it.
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -156,13 +158,37 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit music history back to repo
+        id: history
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # Authenticate only the pull and push below; nothing is written to .git/config.
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git() { command git -c http.https://github.com/.extraheader="$AUTH" "$@"; }
           git add assets/music_history.json
           git diff --cached --quiet || \
             git commit -m "chore: update music history [skip ci]"
-          # main may have moved during the run (e.g. a code push) — rebase first
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
-          git push
+          # The branch may have moved during the run (e.g. a code push).
+          # Rebase and retry; never report success without a pushed history.
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "History push attempt ${attempt} failed."
+            sleep $((attempt * 10))
+          done
+          echo "::error::Music history was not pushed. Download the music-history artifact and commit it before the next run."
+          exit 1
+
+      - name: Keep a copy of music history if it was not pushed
+        if: always() && steps.history.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-history-${{ github.run_id }}
+          path: assets/music_history.json
+          retention-days: 7
+          if-no-files-found: ignore

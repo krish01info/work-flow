@@ -70,11 +70,15 @@ def test_wrapper_preserves_http_error_with_raw_body(graph_request):
     assert str(error.value) == f'Meta {method} failed (502):\n{{\n  "raw": "gateway error"\n}}'
 
 
-def test_wrapper_propagates_request_timeout(graph_request):
-    _, _, wrapper, send = graph_request
-    timeout = requests.Timeout("test timeout")
-    send.side_effect = timeout
+@pytest.mark.parametrize("error_type", [requests.Timeout, requests.ConnectionError])
+def test_wrapper_propagates_transport_error_type_without_the_token(graph_request, error_type):
+    method, _, wrapper, send = graph_request
+    send.side_effect = error_type(
+        "Max retries exceeded with url: /v99.0/reels?access_token=fake-token"
+    )
 
-    with pytest.raises(requests.Timeout) as error:
+    with pytest.raises(error_type) as error:
         wrapper("/reels")
-    assert error.value is timeout
+    assert str(error.value) == f"Meta {method} /reels failed: {error_type.__name__}"
+    assert "fake-token" not in str(error.value)
+    assert error.value.__cause__ is None and error.value.__suppress_context__

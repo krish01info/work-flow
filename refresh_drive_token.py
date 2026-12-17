@@ -1,12 +1,22 @@
 """
 Run this script once to get a fresh DRIVE_REFRESH_TOKEN.
 It will open a browser for you to authorize, then print the new token.
+
+It needs google-auth-oauthlib, which the daily publisher does not install:
+    python -m pip install google-auth-oauthlib
 """
 from dotenv import load_dotenv
 load_dotenv()
 
 import os
-from google_auth_oauthlib.flow import InstalledAppFlow
+
+try:
+    from google_auth_oauthlib.flow import InstalledAppFlow
+except ImportError:
+    raise SystemExit(
+        "This helper needs google-auth-oauthlib. Install it with:\n"
+        "  python -m pip install google-auth-oauthlib"
+    ) from None
 
 CLIENT_ID     = os.getenv("GOOGLE_CLIENT_ID")
 CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
@@ -30,6 +40,12 @@ flow = InstalledAppFlow.from_client_config(
 )
 
 creds = flow.run_local_server(port=0)
+
+if not creds.refresh_token:
+    raise SystemExit(
+        "Google did not return a refresh token. Remove this app's access at "
+        "https://myaccount.google.com/permissions and run the helper again."
+    )
 
 print("\n" + "="*60)
 print("SUCCESS! Add this to your .env file:")

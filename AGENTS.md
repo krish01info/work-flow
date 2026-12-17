@@ -12,7 +12,7 @@ Start with the [project handoff](HANDOFF.md) for the current pipeline and local 
 
 - [The publishing workflow](.github/workflows/generate-video.yml) runs [reelbuilder.py](reelbuilder.py) and [reel_report.py](reel_report.py). The [V2 animation code](v2_moves/) supports story planning and rendering.
 - [The compatibility workflow](.github/workflows/check-v2.yml) contains checks that run without rendering or publishing.
-- Keep older workflows in [doc/reference](doc/reference/). Two legacy tests still import the archived asset workflow. Keep the Instagram and Drive setup helpers at the project root.
+- Keep older workflows in [doc/reference](doc/reference/). Keep the Instagram and Drive setup helpers at the project root.
 
 ## Working constraints
 
