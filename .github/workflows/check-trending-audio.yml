@@ -1,0 +1,48 @@
+name: Check trending audio (read-only)
+
+# Manual only. "international" matches Apple chart hits to Meta's original-
+# sound clips and shows which clip would be picked. "trending" lists Meta's
+# trending original sounds and music. Publishes nothing and changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to check"
+        required: false
+        default: international
+        type: choice
+        options:
+          - international
+          - trending
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-trending-audio
+  cancel-in-progress: true
+
+jobs:
+  list-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install requests
+        run: python -m pip install "requests>=2.34.2,<3"
+      - name: Check audio
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          MODE: ${{ inputs.mode || 'international' }}
+        run: |
+          if [ "$MODE" = "trending" ]; then
+            python -B audio_catalog_probe.py
+          else
+            python -B audio_catalog_probe.py --international
+          fi

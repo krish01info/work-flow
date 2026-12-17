@@ -1,12 +1,66 @@
 """Song identity, chart matching, and mood classification for the Reel pipeline."""
 
 import re
+import unicodedata
 from typing import Optional
 
 
 def normalize_text(s: str) -> str:
     """Lowercase, strip punctuation, collapse whitespace."""
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", "", s.lower())).strip()
+
+
+_APOSTROPHES = "'‘’ʼ`´"
+
+
+def match_tokens(text: str) -> list[str]:
+    """Words for comparing a user-typed clip title with a chart title.
+
+    Accents and styled letters are folded to plain ones, apostrophes are
+    dropped ("Choosin'" -> "choosin") and every other symbol, including
+    separators like "-", "•" and "_", splits words.
+    """
+    t = unicodedata.normalize("NFKD", text or "")
+    t = "".join(c for c in t if not unicodedata.combining(c)).casefold()
+    for mark in _APOSTROPHES:
+        t = t.replace(mark, "")
+    return re.sub(r"[\W_]+", " ", t).split()
+
+
+# Brackets holding these are credits or version notes, not part of the name.
+_ANNOTATION_START = {"feat", "ft", "featuring", "with", "from", "prod"}
+_ANNOTATION_WORDS = {
+    "remaster", "remastered", "version", "remix", "edit", "live", "acoustic",
+    "explicit", "clean", "instrumental", "mix", "radio", "deluxe", "bonus",
+    "demo", "mono", "stereo", "single", "soundtrack",
+}
+
+
+def _drop_annotation(match: re.Match) -> str:
+    words = match_tokens(match.group(1))
+    if words and (words[0] in _ANNOTATION_START or set(words) & _ANNOTATION_WORDS
+                  or words[0].isdigit()):
+        return " "
+    return match.group(0)
+
+
+def clean_song_title(title: str) -> str:
+    """The searchable song name.
+
+    Drops credit and version notes such as '(feat. ...)', '[From ...]',
+    '(2011 Remaster)' and ' - ...' tails, but keeps brackets that are part of
+    the name, as in "Don't You (Forget About Me)".
+    """
+    t = re.sub(r"[\(\[]([^)\]]*)[\)\]]", _drop_annotation, title or "")
+    t = re.sub(r"\s+[-–—]\s+.*$", " ", t)
+    t = re.sub(r"\s(?:feat|ft)\b\.?.*$", " ", t, flags=re.I)
+    return " ".join(t.split())
+
+
+def primary_artist(artist: str) -> str:
+    """First credited artist: 'KAROL G, Judeline & rusowsky' -> 'KAROL G'."""
+    first = re.split(r",|&| x | feat\b\.?| ft\b\.?| with ", artist or "", flags=re.I)[0]
+    return " ".join(first.split())
 
 
 def song_key(track: dict, lastfm: Optional[dict] = None) -> str:
