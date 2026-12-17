@@ -12,7 +12,7 @@ import dad2
 import son2
 from openings import opening_for
 from demo import FPS, SECONDS, _caption_layout, caption, encoder_args, scene_at
-from stories import CATALOG, extend_story, generate_story, plan_next
+from stories import CATALOG, DURATION, MAX_DURATION, extend_story, generate_story, plan_next
 from story_history import normalize_line, story_record
 
 
@@ -28,7 +28,7 @@ def signature(story):
 
 class StoryChecks(unittest.TestCase):
     def test_music_extension_keeps_dialogue_and_adds_movement(self):
-        for seconds in range(8, 16):
+        for seconds in range(DURATION, MAX_DURATION + 1):
             args = encoder_args('unused.mp4', 1, silent=True, seconds=seconds)
             self.assertIn(f'anullsrc=r=44100:cl=stereo:d={seconds}', args)
             for mood in MOODS:

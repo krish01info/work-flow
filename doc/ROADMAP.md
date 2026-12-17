@@ -31,7 +31,7 @@ These are the starting statuses. Use the step numbers below when planning work a
 | 4 | Approach adapted | [V2](../v2_moves/) uses reusable movements and eight environments. Prompts guide story writing. Python draws the animation. The expanded library still needs visual review. |
 | 5 | Built locally | [Story selection](../v2_moves/stories.py) supports 72 scripted combinations and checks past openings. [Optional AI writing](../v2_moves/ai_stories.py) falls back to the local catalog. |
 | 6 | In progress | Steps 6.1–6.3 implemented and checked locally. Verify hook framing, subtitle readability on a phone and camera transitions in playback. |
-| 7 | In progress | V2 now allows 8–15 seconds for music and eases back toward the opening. API music starts at the track's beginning, so short international original-sound clips are the planned fix; matching rules and a read-only check are built. Wire them into daily selection, then check the excerpt, reveal timing and loop on Instagram. |
+| 7 | In progress | Daily selection now tries a short original-sound clip of an international chart hit first and falls back to catalog music. Clip Reels run 8–30 seconds to match the clip. Check the first clip Reel on Instagram: excerpt, reveal timing, loop and song credit. |
 | 8 | Built locally | [Output checks](../v2_moves/production.py) cover streams, dimensions, frame count, duration, black frames and whole-frame freezes. Verify on a hosted V2 render. |
 | 9 | In progress | Steps 9.1–9.4 built locally. [Readiness report](../reel_report.py) shows zero comparable V2 results at both ages. Step 9.5 remains pending. |
 | 10 | Pending | Record a baseline, run the experiment for 30 days and document which changes to keep. |
@@ -56,6 +56,14 @@ These are the starting statuses. Use the step numbers below when planning work a
 - **Original sounds.** `GET /ig_audio` also accepts `audio_type=original_sound`. Licensed international hits are not in the `music` catalog, but searching original sounds by song and artist returns short clips of them. In a live read-only run, 17 of 30 US, UK, Canadian and Australian chart hits had an 8–30 second clip with a clean "song – artist" title. The user listened to several picked clips and confirmed that each was the song and started at its catchy part.
 - **Built.** Shared clip-matching rules in [song selection](../song_selection.py): chart order across countries, holiday and repeat filtering, version-label rejection, and separate song and artist credits. The [audio check](../audio_catalog_probe.py) has an `--international` mode, and its [manual workflow](../.github/workflows/check-trending-audio.yml) is read-only. The publishing pipeline does not use these rules yet.
 - Ruff and 204 active tests passed locally. The live run made read-only Apple and Meta requests only. Daily selection, clip-length Reels, attribution on Instagram and audience impact remain unverified.
+
+### Step 7 daily clip selection, 17 December 2026
+
+- **Selection.** [The pipeline](../reelbuilder.py) walks the US, UK, Canadian and Australian Apple charts in rank order and searches original sounds for each unposted, non-holiday hit. It uses the first clip that passes the matching rules, pacing searches two seconds apart within 30 searches and three minutes. A failed search skips that song. A rate limit, any other failure or no usable clip falls back to catalog music. The repository variable `INTL_CLIPS=false` switches clips off.
+- **Length.** Clip Reels last the clip's whole seconds, 8–30. Music Reels keep the 8–15 second cap. The V2 story supports up to 30 seconds.
+- **Records and report.** Each Reel records its audio type, source, chart country and rank, and clip title. Posted clip IDs and chart songs are blocked from repeats. The [report](../reel_report.py) groups V2 results by audio source and by 8–15, 16–22 and 23–30 second lengths.
+- **Manual song box.** Audio ID lookups now send the required `user_id`, which the earlier lookup omitted. An original-sound ID is used as a clip; clips under eight seconds are refused.
+- Ruff, 237 tests (58 subtests) and the offline V2 checks passed locally, including a 30-second story frame check. No render, hosted run or live publish was performed. The live clip search, Instagram song credit on clip Reels, 30-second playback and audience impact remain unverified.
 
 ### Step 8 local checks, 17 December 2026
 

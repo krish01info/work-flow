@@ -61,7 +61,7 @@ class RouterTests(unittest.TestCase):
         self.assertNotIn('models', kwargs['json'])
 
     def test_invalid_duration_rejected_before_request(self):
-        for seconds in (None, True, 7, 8.5, '15', 16):
+        for seconds in (None, True, 7, 8.5, '15', 31):
             with self.subTest(seconds=seconds), self.assertRaises(ValueError):
                 production.prepare('party', self.reels, api_key='dummy', seconds=seconds)
         self.post.assert_not_called()
@@ -90,6 +90,26 @@ class RouterTests(unittest.TestCase):
                 probe.return_value.stdout = json.dumps({'streams': streams})
                 with self.assertRaises(RuntimeError):
                     production.verify_output(output, seconds=15)
+
+    def test_thirty_second_story_output(self):
+        self.post.return_value = response([], script(), None)
+        video = dict(codec_type='video', codec_name='h264', pix_fmt='yuv420p', width=1080,
+                     height=1920, nb_read_frames='900', avg_frame_rate='30/1', duration='30')
+        audio = dict(codec_type='audio', codec_name='aac', duration='30')
+        output = Path('unused.mp4')
+        with (patch.object(production, 'encode') as encode,
+              patch.object(production.subprocess, 'run') as probe,
+              patch.object(Path, 'replace'),
+              patch.object(production, 'playback_scene_at', wraps=production.playback_scene_at) as cue):
+            probe.return_value.stdout = json.dumps({'streams': [video, audio]})
+            out = production.prepare('party', self.reels, output, api_key='dummy', seconds=30)
+            self.assertEqual(out['final_duration'], 30)
+            self.assertEqual(cue.call_count, 900)
+            self.assertEqual(cue.call_args.args[0], 899)
+            self.assertEqual(encode.call_args.args[1].duration, 30)
+            probe.return_value.stdout = json.dumps({'streams': [dict(video, nb_read_frames='899'), audio]})
+            with self.assertRaises(RuntimeError):
+                production.verify_output(output, seconds=30)
 
     def test_failures_do_not_retry_or_log_secrets(self):
         for failure in (requests.Timeout('dummy'), requests.ConnectionError('dummy'),

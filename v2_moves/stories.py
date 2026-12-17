@@ -16,7 +16,8 @@ from stories_feeling import STORIES as FEELING
 CATALOG = {**ENERGY, **FEELING}
 BEAT_TIMES = (0.0, 1.5, 3.0, 5.5)
 DURATION = 8
-MAX_DURATION = 15
+# 30 s lets a Reel cover a whole short original-sound clip.
+MAX_DURATION = 30
 # Music-only reactions after the dialogue. Keep quieter stories gentle.
 REACTIONS = {
     'party': (('disco', 'film'), ('shuffle', 'bounce'), ('bhangra', 'headbang'), ('wink', 'laugh')),
@@ -61,7 +62,7 @@ class Story:
 def extend_story(story, seconds):
     """Keep all four lines at their original pace and continue moving to the music."""
     if type(seconds) is not int or not DURATION <= seconds <= MAX_DURATION:
-        raise ValueError('Expected a whole number of seconds from 8 to 15')
+        raise ValueError(f'Expected a whole number of seconds from {DURATION} to {MAX_DURATION}')
     if seconds == story.duration:
         return story
     episode = story.episode

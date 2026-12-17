@@ -141,7 +141,8 @@ def international_hits(charts: dict[str, list], used_keys: set[str] = frozenset(
                 continue
             name = str(item.get("name") or "").strip()
             artist = str(item.get("artistName") or item.get("artist") or "").strip()
-            genres = [g.get("name") for g in item.get("genres") or [] if isinstance(g, dict)]
+            genres = [g.get("name") if isinstance(g, dict) else g
+                      for g in item.get("genres") or [] if isinstance(g, (dict, str))]
             if name and artist:
                 rows.append({"name": name, "artist": artist, "genres": genres,
                              "country": cc, "rank": rank})
@@ -201,6 +202,7 @@ def fetch_meta_catalog(
     limit: int,
     max_pages: int,
     status: dict | None = None,
+    search_query: str | None = None,
 ) -> list[dict]:
     """Fetch catalog pages in rank order, keeping each audio ID once.
 
@@ -210,6 +212,8 @@ def fetch_meta_catalog(
     offers paging.next, leaves it False, so manual title search can tell.
     """
     params = {"ig_user_id": user_id, "audio_type": audio_type, "limit": limit}
+    if search_query:
+        params["search_query"] = search_query
     tracks, seen = [], set()
     complete = False
     for page in range(max(max_pages, 1)):

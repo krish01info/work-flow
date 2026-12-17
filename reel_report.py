@@ -70,6 +70,18 @@ def _features(story):
                 yield label, pair
 
 
+def _audio_features(reel):
+    """Where the Reel's sound came from and how long the video ran, so
+    international clips can be compared with catalog music. Length bands keep
+    a longer video's lower watch % from being credited to the sound alone."""
+    source = _label(reel.get("audio_source")).casefold()
+    yield "Audio source", source or "(unrecorded)"
+    seconds = reel.get("video_duration_s")
+    if type(seconds) in (int, float) and seconds > 0:
+        band = "8-15s" if seconds <= 15 else "16-22s" if seconds <= 22 else "23-30s"
+        yield "Video length", band
+
+
 def _stage(n):
     if n < 10:
         return "Collect data"
@@ -93,7 +105,7 @@ def _v2_report(target, rows, published):
         if all(value is None for value in sample):
             continue
         samples.append(sample)
-        for label, name in _features(story):
+        for label, name in (*_audio_features(reel), *_features(story)):
             groups[label][name].append(sample)
 
     n = len(samples)
@@ -145,6 +157,7 @@ def format_report(reels: list) -> str:
         if not rows:
             continue
         for field, label in (("clip", "Clip"), ("song_mood", "Mood"),
+                             ("audio_source", "Audio source"),
                              ("caption_hook", "Caption hook")):
             groups = defaultdict(list)
             for reel, metrics in rows:

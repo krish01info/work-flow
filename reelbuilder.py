@@ -29,8 +29,18 @@ from song_metadata import (
     chart_score as _chart_score,
     MOOD_ORDER as _MOOD_ORDER,
     song_mood as _song_mood,
+    primary_artist as _primary_artist,
 )
-from song_selection import duration_seconds, fetch_meta_catalog, is_used_song
+from song_selection import (
+    CLIP_MAX_SECONDS,
+    CLIP_MIN_SECONDS,
+    clip_search_query,
+    duration_seconds,
+    fetch_meta_catalog,
+    international_hits,
+    is_used_song,
+    pick_clip,
+)
 
 
 # ============================================================
@@ -83,6 +93,23 @@ AUDIO_LIMIT = int(os.getenv("AUDIO_LIMIT", "50"))
 AUDIO_MAX_PAGES = int(os.getenv("AUDIO_MAX_PAGES", "4"))
 # Longer tracks are kathas, jukeboxes and mixes, not songs people reel to.
 MAX_SONG_SECONDS = int(os.getenv("MAX_SONG_SECONDS", "480"))
+
+# International clips. Catalog music plays from the start of the track, so
+# short Reels miss the main part of long songs. Short original-sound clips
+# of international chart hits start at the catchy part, so automatic runs
+# try them first and fall back to catalog music. INTL_CLIPS=false turns
+# this off.
+INTL_CLIPS_ENABLED = os.getenv("INTL_CLIPS", "true").strip().lower() != "false"
+INTL_CHART_COUNTRIES = [
+    c.strip().lower()
+    for c in os.getenv("INTL_CHART_COUNTRIES", "us,gb,ca,au").split(",")
+    if c.strip()
+]
+INTL_MAX_SEARCHES = int(os.getenv("INTL_MAX_SEARCHES", "30"))
+INTL_SEARCH_GAP_SECONDS = float(os.getenv("INTL_SEARCH_GAP_SECONDS", "2"))
+INTL_TIME_BUDGET_SECONDS = float(os.getenv("INTL_TIME_BUDGET_SECONDS", "180"))
+# Graph API throttling codes: stop searching instead of retrying.
+_RATE_LIMIT_CODES = (4, 17, 32, 613)
 
 # Publishing
 SHARE_TO_FEED = os.getenv(
@@ -297,6 +324,11 @@ class ReelState(TypedDict, total=False):
     last_candidate_keys: list    # all candidate keys from this run
 
     song_mood:           str     # sad | love | hype | party | devotional | unknown
+    audio_type:          str     # music | original_sound
+    audio_source:        str     # intl_chart | music | manual
+    chart_country:       str     # chart that listed an international clip's song
+    chart_rank:          int
+    clip_title:          str     # the clip's own title as typed by its uploader
     clip:                Dict[str, Any]   # manifest entry chosen by choose_clip
     v2_story:            Dict[str, Any]   # only present for a rendered V2 story
     first_comment:       str     # question commented after publish
@@ -642,6 +674,42 @@ def _fetch_apple_chart(country: str, size: int) -> list:
     return resp.json().get("feed", {}).get("results", []) or []
 
 
+def chart_songs(history: dict, cc: str) -> List[Dict[str, Any]]:
+    """Apple Music's most-played songs for one country, best first:
+    [{"name", "artist", "genres"}]. Cached in music_history.json for 12 h;
+    a failed fetch falls back to the stale cache. Never raises."""
+    cache = history.setdefault("chart_cache", {})
+    now   = _utcnow()
+    entry = cache.get(cc) if isinstance(cache.get(cc), dict) else {}
+    try:
+        age = now - datetime.fromisoformat(
+            entry["cached_at"].replace("Z", "+00:00")
+        ).replace(tzinfo=None)
+        if age < timedelta(hours=12) and isinstance(entry.get("songs"), list):
+            return entry["songs"]
+    except (KeyError, AttributeError, TypeError, ValueError):
+        pass
+    try:
+        songs = [
+            {
+                "name":   r.get("name", ""),
+                "artist": r.get("artistName", ""),
+                "genres": [
+                    g.get("name") for g in (r.get("genres") or [])
+                    if isinstance(g, dict) and g.get("name") != "Music"
+                ],
+            }
+            for r in _fetch_apple_chart(cc, CHART_SIZE)
+            if isinstance(r, dict)
+        ]
+        cache[cc] = {"cached_at": now.isoformat() + "Z", "songs": songs}
+        return songs
+    except Exception as exc:
+        print(f"  [CHART] {cc}: fetch failed ({type(exc).__name__}) — using stale cache")
+        songs = entry.get("songs")
+        return songs if isinstance(songs, list) else []
+
+
 def load_chart_index(history: dict) -> Dict[str, List[Dict[str, Any]]]:
     """
     {title_key: [{"rank": 1-based rank, "country": cc, "artist": str,
@@ -649,44 +717,10 @@ def load_chart_index(history: dict) -> Dict[str, List[Dict[str, Any]]]:
     first. A title can hold several songs (different artists, same name).
     Cached in music_history.json for 12 h. Never raises.
     """
-    cache = history.setdefault("chart_cache", {})
-    now   = _utcnow()
     index: Dict[str, Dict[str, Any]] = {}
 
     for cc in CHART_COUNTRIES:
-        entry = cache.get(cc) or {}
-        fresh = False
-        try:
-            age = now - datetime.fromisoformat(
-                entry["cached_at"].replace("Z", "+00:00")
-            ).replace(tzinfo=None)
-            fresh = age < timedelta(hours=12)
-        except (KeyError, ValueError):
-            pass
-
-        if fresh:
-            songs = entry.get("songs", [])
-        else:
-            try:
-                songs = [
-                    {
-                        "name":   r.get("name", ""),
-                        "artist": r.get("artistName", ""),
-                        "genres": [
-                            g.get("name") for g in (r.get("genres") or [])
-                            if isinstance(g, dict) and g.get("name") != "Music"
-                        ],
-                    }
-                    for r in _fetch_apple_chart(cc, CHART_SIZE)
-                ]
-                cache[cc] = {
-                    "cached_at": now.isoformat() + "Z",
-                    "songs":     songs,
-                }
-            except Exception as exc:
-                print(f"  [CHART] {cc}: fetch failed ({exc}) — using stale cache")
-                songs = entry.get("songs", [])
-
+        songs = chart_songs(history, cc)
         for rank, song in enumerate(songs, start=1):
             key = _title_key(song.get("name", ""))
             if key:
@@ -838,6 +872,171 @@ def _fetch_meta_catalog(status: Optional[dict] = None) -> list:
 
 
 def select_music(state: ReelState) -> ReelState:
+    """Automatic route: an international chart hit's short original-sound
+    clip when one qualifies, otherwise catalog music as before."""
+    if INTL_CLIPS_ENABLED:
+        try:
+            picked = _select_international_clip(state)
+        except Exception as exc:
+            # The clip search must never stop the daily Reel; catalog music
+            # still works. Only the type is logged: messages can hold URLs.
+            print(f"  [CLIPS] International clip search failed ({type(exc).__name__}) "
+                  "— using catalog music.")
+            picked = None
+        if picked is not None:
+            return picked
+    else:
+        print("\n[CLIPS] INTL_CLIPS=false — using catalog music.")
+    return _select_catalog_music(state)
+
+
+def _rate_limited(error: Exception) -> bool:
+    text = str(error)
+    return any(re.search(rf'"code":\s*{code}\b', text) for code in _RATE_LIMIT_CODES)
+
+
+def _lastfm_for(history: dict, track: dict, title: str, artist: str) -> Optional[dict]:
+    """Cached or fresh Last.fm data for one song. Never raises."""
+    key = _song_key(track)
+    cached = history.get("lastfm_cache", {}).get(key)
+    if isinstance(cached, dict):
+        try:
+            cached_at = datetime.fromisoformat(
+                cached["cached_at"].replace("Z", "+00:00")
+            ).replace(tzinfo=None)
+            if (_utcnow() - cached_at).days <= LASTFM_CACHE_TTL_DAYS:
+                return cached
+        except (KeyError, AttributeError, TypeError, ValueError):
+            pass
+    if not LASTFM_API_KEY:
+        return None
+    data = _enrich_lastfm(title, artist, LASTFM_API_KEY, time.monotonic() + 20)
+    if data:
+        history.setdefault("lastfm_cache", {})[key] = data
+    return data
+
+
+def _select_international_clip(state: ReelState) -> Optional[ReelState]:
+    """
+    1. Take Apple Music's top songs for INTL_CHART_COUNTRIES, best rank first,
+       without holiday songs or songs already posted.
+    2. Search Meta's original sounds for each, a few seconds apart, within a
+       search cap and time budget.
+    3. Use the first song with a clip that names the song and artist, lasts
+       8-30 s and is not a remix, cover, live or other version.
+    Returns None when no clip qualifies, so catalog music is used instead.
+    """
+    print("\n=== SELECT INTERNATIONAL CLIP ===")
+    history = load_history()
+    used = set(history.get("used_song_keys", []))
+    charts = {cc: chart_songs(history, cc) for cc in INTL_CHART_COUNTRIES}
+    hits = international_hits(charts, used)
+    print(
+        "  Charts: "
+        + ", ".join(f"{cc.upper()} {len(songs)}" for cc, songs in charts.items())
+        + f". {len(hits)} songs left after removing repeats, holiday songs "
+        "and songs already posted."
+    )
+
+    start, last, searches = time.monotonic(), None, 0
+    selected = None
+    for hit in hits:
+        if searches >= INTL_MAX_SEARCHES:
+            print(f"  Stopped after {INTL_MAX_SEARCHES} searches.")
+            break
+        wait = INTL_SEARCH_GAP_SECONDS - (time.monotonic() - last) if last is not None else 0.0
+        elapsed = time.monotonic() - start
+        if INTL_TIME_BUDGET_SECONDS - elapsed - max(wait, 0.0) < 1.0:
+            print(f"  Stopped at the {INTL_TIME_BUDGET_SECONDS:g}s search budget.")
+            break
+        if wait > 0:
+            time.sleep(wait)
+        remaining = INTL_TIME_BUDGET_SECONDS - (time.monotonic() - start)
+        last = time.monotonic()
+        searches += 1
+
+        name, artist = hit["name"], hit["artist"]
+
+        def _search(path, params, _timeout=min(60.0, max(remaining, 1.0))):
+            return graph_get(path, params, timeout=_timeout)
+
+        try:
+            clips = fetch_meta_catalog(
+                _search,
+                user_id=IG_USER_ID,
+                audio_type="original_sound",
+                limit=AUDIO_LIMIT,
+                max_pages=1,
+                search_query=clip_search_query(name, artist),
+            )
+        except (RuntimeError, requests.RequestException) as exc:
+            if _rate_limited(exc):
+                print("  Meta is limiting requests — stopping the clip search.")
+                break
+            print(f"  #{hit['rank']} {hit['country'].upper()} '{name}': "
+                  f"search failed ({type(exc).__name__})")
+            continue
+        best, verdicts = pick_clip(clips, name, artist, used)
+        if best is None:
+            print(f"  #{hit['rank']} {hit['country'].upper()} '{name}' — {artist}: "
+                  f"no usable clip ({len(verdicts)} checked)")
+            continue
+        quality = next(reason for clip, _, reason in verdicts if clip is best)
+        selected = (hit, best, quality)
+        break
+
+    print(f"  Searched {searches} song(s) in {time.monotonic() - start:.0f}s.")
+    if selected is None:
+        print("  No international clip qualified.")
+        save_history(history)   # keeps the refreshed chart cache
+        return None
+
+    hit, clip, quality = selected
+    audio_id = str(clip.get("audio_id") or clip.get("id"))
+    seconds = duration_seconds(clip)
+    clip_title = " ".join(str(clip.get("title") or "").split())
+    # The chart's song and artist are the song's identity for the caption,
+    # mood and repeat checks; the clip title is typed by its uploader.
+    track = {
+        **clip,
+        "title": hit["name"],
+        "artist": hit["artist"],
+        "audio_type": "original_sound",
+        "clip_title": clip_title,
+    }
+    track["_lastfm"] = _lastfm_for(history, track, hit["name"], _primary_artist(hit["artist"]))
+    track["_meta_rank"] = None
+    mood = _song_mood(track, {"genres": hit.get("genres") or []})
+    save_history(history)
+
+    reason = (
+        f"intl_clip chart={hit['country'].upper()}#{hit['rank']} {quality}"
+        f" clip_s={seconds:.1f} mood={mood}"
+    )
+    print(f"\nSELECTED: '{hit['name']}' by {hit['artist']}")
+    print(f"  clip: '{clip_title}' audio_id={audio_id} ({seconds:.1f}s)")
+    print(f"  {reason}")
+
+    return {
+        **state,
+        "audio_id":            audio_id,
+        "audio_title":         hit["name"],
+        "audio_metadata":      track,
+        "audio_duration":      seconds,
+        "selected_score":      None,
+        "selection_reason":    reason,
+        "selection_mode":      "auto",
+        "last_candidate_keys": history.get("last_candidate_keys", []),
+        "song_mood":           mood,
+        "audio_type":          "original_sound",
+        "audio_source":        "intl_chart",
+        "chart_country":       hit["country"],
+        "chart_rank":          hit["rank"],
+        "clip_title":          clip_title,
+    }
+
+
+def _select_catalog_music(state: ReelState) -> ReelState:
     """
     1. Fetch ~20 Meta trending candidates.
     2. Enrich each with Last.fm metadata (cached, non-fatal).
@@ -1122,6 +1321,8 @@ def select_music(state: ReelState) -> ReelState:
         "selection_mode":     "auto",
         "last_candidate_keys": [c["key"] for c in current_run_candidates],
         "song_mood":          sel_s["mood"],
+        "audio_type":         "music",
+        "audio_source":       "music",
     }
 
 
@@ -2075,6 +2276,11 @@ def record_new_reel(state: ReelState) -> ReelState:
         "clip":             (state.get("clip") or {}).get("name"),
         "first_comment":    state.get("first_comment"),
         "meta_rank":        audio_meta.get("_meta_rank"),
+        "audio_type":       state.get("audio_type") or audio_meta.get("audio_type") or "music",
+        "audio_source":     state.get("audio_source"),
+        "chart_country":    state.get("chart_country"),
+        "chart_rank":       state.get("chart_rank"),
+        "clip_title":       state.get("clip_title"),
         "external_metadata": (
             {k: v for k, v in lastfm.items() if k != "cached_at"}
             if lastfm else None
@@ -2157,14 +2363,16 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
         metadata: Dict[str, Any] = {"id": raw_input}
 
         try:
+            # Meta's audio lookup refuses requests without user_id.
             result = graph_get(
                 f"/{raw_input}",
                 {
+                    "user_id": IG_USER_ID,
                     "fields": (
-                        "id,title,name,artist,"
+                        "id,title,name,artist,display_artist,audio_type,"
                         "duration_in_ms,duration_ms,duration,"
                         "download_url"
-                    )
+                    ),
                 },
             )
             metadata = result
@@ -2182,6 +2390,17 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
             )
 
         track = metadata
+        if track.get("audio_type") == "original_sound":
+            # A clip's uploader is not the song's artist; keep the clip title.
+            artist = None
+            if duration < CLIP_MIN_SECONDS:
+                raise RuntimeError(
+                    f"MANUAL mode: clip '{raw_input}' lasts {duration:.1f}s; "
+                    f"a Reel needs at least {CLIP_MIN_SECONDS:g}s."
+                )
+            if duration > CLIP_MAX_SECONDS:
+                print(f"  NOTE: clip lasts {duration:.1f}s; the Reel will stop at "
+                      f"{CLIP_MAX_SECONDS:g}s.")
 
         if is_used_song(track, used_keys):
             raise RuntimeError(
@@ -2291,6 +2510,7 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
     track["_meta_rank"]      = None
     track["_lastfm"]         = None
     track["_selection_mode"] = "manual"
+    audio_type = "original_sound" if track.get("audio_type") == "original_sound" else "music"
 
     return {
         **state,
@@ -2303,6 +2523,9 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
         "selection_mode":      "manual",
         "last_candidate_keys": [],
         "song_mood":           _song_mood(track),
+        "audio_type":          audio_type,
+        "audio_source":        "manual",
+        "clip_title":          display_title if audio_type == "original_sound" else None,
     }
 
 
@@ -2332,11 +2555,17 @@ def prepare_v2(state: ReelState, *, plan_only=False) -> ReelState:
             raise ValueError(f"{name} must be a positive finite number of seconds")
     if REEL_MAX_DURATION < 8:
         raise ValueError("REEL_MAX_DURATION must allow at least 8 seconds for V2")
-    seconds = max(8, math.floor(min(15, REEL_MAX_DURATION, audio_duration)))
+    if state.get("audio_type") == "original_sound":
+        # A clip is the catchy part itself, so the Reel lasts as long as the
+        # clip (rounded down, so the video never outlasts the audio).
+        seconds = max(8, min(int(CLIP_MAX_SECONDS), math.floor(audio_duration)))
+        print(f"V2 story length {seconds}s to match the {audio_duration:g}s clip.")
+    else:
+        seconds = max(8, math.floor(min(15, REEL_MAX_DURATION, audio_duration)))
     if audio_duration < 8:
         print(f"WARNING: Track lasts {audio_duration:g}s. Keeping the 8s story, "
               "but Instagram audio may not cover the full video.")
-    elif seconds > 8:
+    elif seconds > 8 and state.get("audio_type") != "original_sound":
         print(f"Extending the V2 story to {seconds}s for Instagram music. "
               "Song highlight timing is unverified.")
 

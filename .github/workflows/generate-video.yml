@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       song:
-        description: "Song for this reel: Instagram audio ID or song title. Leave empty to pick automatically."
+        description: "Song for this reel: Instagram audio ID (a song or an original-sound clip) or song title. Leave empty to pick automatically."
         required: false
         default: ""
         type: string
@@ -111,7 +111,13 @@ jobs:
           # Each clip's timings, framing and cover frame live in
           # assets/clips/clips.json; the song's mood picks the clip.
           OUTPUT_VIDEO:           final_reel.mp4
+          # Cap for catalog music. International clips set their own
+          # length (8-30 s) to match the clip.
           REEL_MAX_DURATION:      "15"
+          # Automatic runs try international chart-hit clips first, then
+          # catalog music. Set the repository variable INTL_CLIPS to "false"
+          # to use catalog music only.
+          INTL_CLIPS:             ${{ vars.INTL_CLIPS || 'true' }}
           PUBLISH_REEL:           "true"
           INSTAGRAM_CAPTION:      ${{ secrets.INSTAGRAM_CAPTION }}
           SHARE_TO_FEED:          "true"
