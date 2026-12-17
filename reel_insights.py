@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
+from math import isfinite
 from typing import Any, Dict, Optional
 
 import requests
@@ -40,6 +41,41 @@ def _snapshot_target(record: dict, age_hours: Optional[float]) -> Optional[int]:
 # batch first and fall back to one metric at a time.
 _INSIGHT_METRICS = ["views", "reach", "likes", "comments", "shares", "saved"]
 _WATCH_METRICS = ["ig_reels_avg_watch_time", "ig_reels_video_view_total_time"]
+
+
+def valid_number(value):
+    """Accept finite nonnegative metric values, including real zero counts."""
+    if type(value) in (int, float) and value >= 0 and isfinite(value):
+        return value
+    return None
+
+
+def snapshot_status(reel, target: int) -> str:
+    """Classify a saved reading for comparison, independently of collection retries."""
+    if not isinstance(reel, dict):
+        return "invalid"
+    snapshot = reel.get(f"snapshot_{target}h")
+    if snapshot is None:
+        return "missing"
+    if not isinstance(snapshot, dict):
+        return "invalid"
+    if snapshot.get("delayed"):
+        return "late"
+    age = valid_number(snapshot.get("age_hours"))
+    if age is None:
+        try:
+            fetched = datetime.fromisoformat(snapshot["fetched_at"].replace("Z", "+00:00"))
+            age = _snapshot_age_hours(reel, fetched)
+        except (KeyError, AttributeError, ValueError, TypeError, OverflowError):
+            return "invalid"
+    if age is None or age < target - 1:
+        return "invalid"
+    if age > target + 6:
+        return "late"
+    for key in (*_INSIGHT_METRICS, "ig_reels_avg_watch_time"):
+        if valid_number(snapshot.get(key)) is not None:
+            return "comparable"
+    return "invalid"
 
 
 def _parse_insights(result: dict) -> Dict[str, Any]:

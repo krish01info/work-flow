@@ -21,7 +21,7 @@ These are the starting statuses. Use the step numbers below when planning work a
 
 ## Progress tracker
 
-**Last reviewed on 16 December 2026.** The statuses reflect the local project. GitHub-hosted execution, live OpenRouter responses and Instagram playback remain unverified.
+**Last reviewed on 17 December 2026.** The statuses reflect the local project. GitHub-hosted execution, live OpenRouter responses and Instagram playback remain unverified.
 
 | Step | Current status | Evidence and remaining work |
 | ---: | --- | --- |
@@ -32,8 +32,8 @@ These are the starting statuses. Use the step numbers below when planning work a
 | 5 | Built locally | [Story selection](../v2_moves/stories.py) supports 72 scripted combinations and checks past openings. [Optional AI writing](../v2_moves/ai_stories.py) falls back to the local catalog. |
 | 6 | In progress | Steps 6.1–6.3 implemented and checked locally. Verify hook framing, subtitle readability on a phone and camera transitions in playback. |
 | 7 | In progress | V2 now allows 8–15 seconds for music and eases back toward the opening. Check the actual song excerpt, reveal timing and loop on Instagram. |
-| 8 | In progress | [Output checks](../v2_moves/production.py) cover streams, dimensions, frame count and duration. Add checks for unintended black or frozen frames. |
-| 9 | In progress | Song ranking considers prior engagement. Use comparable results to evaluate story, hook and movement choices once enough data exists. |
+| 8 | Built locally | [Output checks](../v2_moves/production.py) cover streams, dimensions, frame count, duration, black frames and whole-frame freezes. Verify on a hosted V2 render. |
+| 9 | In progress | Steps 9.1–9.4 built locally. [Readiness report](../reel_report.py) shows zero comparable V2 results at both ages. Step 9.5 remains pending. |
 | 10 | Pending | Record a baseline, run the experiment for 30 days and document which changes to keep. |
 
 ### Step 6 local checks, 16 December 2026
@@ -50,9 +50,27 @@ These are the starting statuses. Use the step numbers below when planning work a
 - Ruff, 76 active tests (9 warnings), 42 offline V2 checks, FFmpeg encoder checks and font loading passed. Loop controls covered 72 scripts at eight durations. Stream and frame-count validation used simulated probe results. No demo, hosted run or live publishing test was performed.
 - Verify that the published excerpt reaches the main musical phrase before the Reel ends. Compare its timing with the three-second reveal and later reactions, and inspect the replay transition. Track-specific beat matching and audience impact remain unverified.
 
+### Step 8 local checks, 17 December 2026
+
+- FFmpeg scans the encoded V2 candidate before it replaces the previous file. Three consecutive frames with at least 99% near-black pixels block upload. Shorter runs produce timestamped warnings.
+- Whole-frame stillness of at least 0.5 seconds blocks upload only when it spans a planned subtitle change, extended reaction change or return to a different opening pose. Ambiguous pauses warn and continue. A single frozen actor can escape detection if the picture keeps changing.
+- Ruff, 82 active tests (9 warnings), 42 offline V2 checks, FFmpeg encoder checks and font loading passed locally. All nine temporary synthetic video cases behaved as expected. The existing 16-second V2 sample produced no warnings or failures. No new demo or production Reel was rendered.
+- Hosted compatibility, scan runtime and false positives on newly rendered production stories remain unverified. The compatibility workflow exercises mocked scan results. Check the next scheduled V2 render separately.
+
+### Step 9 local checks, 17 December 2026
+
+- **9.1 Analytics reliability.** Reporting and historical song scoring share the 23–30h and 71–78h eligibility checks. Song scoring uses only comparable 24h results with positive reach and complete engagement counts. It stays neutral until at least five eligible Reels match the candidate's tags.
+- **9.2 Readiness.** Of 83 saved Reels, 12 had comparable 24h readings and one had a comparable 72h reading. The only V2 Reel had neither. No 24h reading had complete engagement data for song scoring.
+- **9.3 Creative reporting.** Each window shows V2 medians and usable counts for views, reach, watch percentage and shares per reach. Groups cover premise, opening line, movement pairs, location, shot, lighting and palette. Extended reactions are recorded separately on new longer stories. Repeated pairs count once per Reel within a group. Groups can overlap. AI dialogue hashes are excluded from premise comparisons.
+- **9.4 Evidence thresholds.** Count Reels with at least one usable V2 metric separately in each window. Collect below 10, show preliminary observations at 10, compare at 20 with at least five usable readings per metric in each of two groups, and review evidence at 30. These are descriptive thresholds. No threshold activates creative ranking.
+- **9.5 Pending.** Keep current V2 rotation and repetition safeguards. Review metric coverage, group overlap and meaningful differences before considering performance-based selection.
+- Ruff, 94 active tests (9 warnings), 43 offline V2 checks, FFmpeg encoder checks and font loading passed locally. Changing analytics and adding extended reactions in memory left story choices unchanged across all six moods. GitHub-hosted execution, new Instagram readings and audience impact remain unverified.
+
 ## Next checkpoint
 
 - [ ] Run the [GitHub compatibility checks](../.github/workflows/check-v2.yml) after the changes reach GitHub. This workflow runs without rendering or publishing.
+- [ ] For Step 8, review the scheduled V2 worker logs for scan errors or warnings and compare flagged timestamps with the intended pauses when playback is available.
+- [ ] For Step 9, check the first comparable V2 readings at 24h and 72h in the scheduled report. Confirm watch percentage uses the published video length and check shares and reach coverage. Keep Step 9.5 pending until the evidence supports it.
 - [ ] For Step 7, review the next scheduled V2 Reel on Instagram. Record the Reel date, playback length, timing of the main musical phrase and whether the phrase was cut off or missing. Note which visual reaction coincided with it.
 - [ ] Watch through replay and record any jump in the picture or interruption in the music separately. Keep Step 7 open if the main phrase is missing or the transition needs work.
 - [ ] Confirm that the planned daily use fits the hosting terms and ₹0 budget before relying on unattended runs.

@@ -1,34 +1,17 @@
 """Compare Instagram Reels at similar ages using saved insights only."""
 
 import json
-import math
+import re
 import sys
-from collections import defaultdict
-from datetime import datetime, timezone
+from collections import Counter, defaultdict
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
+
+from reel_insights import snapshot_status, valid_number as _number
 
 
-def _number(value):
-    if type(value) in (int, float) and value >= 0 and math.isfinite(value):
-        return value
-    return None
-
-
-def _utc(value):
-    stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
-
-
-def _age_hours(reel, snapshot):
-    age = _number(snapshot.get("age_hours"))
-    if age is not None:
-        return age
-    try:
-        elapsed = _utc(snapshot["fetched_at"]) - _utc(reel["published_at"])
-        return elapsed.total_seconds() / 3600
-    except (KeyError, AttributeError, ValueError, TypeError, OverflowError):
-        return None
+V2_METRICS = ("Views", "Reach", "Watch %", "Shares / reach %")
+MIN_GROUP_SIZE = 5
 
 
 def _metrics(reel, snapshot):
@@ -55,53 +38,117 @@ def _average(column):
     return f"{mean(values):.1f}{count}"
 
 
+def _label(value):
+    # Prevent saved text from starting a new line or a legacy Actions command.
+    return " ".join(value.split()).replace("##[", "# #[") if isinstance(value, str) else ""
+
+
+def _features(story):
+    for key, label in (("premise", "Premise"), ("location", "Location"),
+                       ("shot", "Shot"), ("lighting", "Lighting"), ("palette", "Palette")):
+        name = _label(story.get(key)).casefold()
+        # AI IDs hash the dialogue and do not identify a recurring premise.
+        if key == "premise" and re.fullmatch(r"ai_[0-9a-f]{16}", name):
+            continue
+        if name:
+            yield label, name
+    lines = story.get("lines")
+    if isinstance(lines, list) and lines:
+        hook = _label(lines[0]).casefold().replace("'", "").replace("’", "")
+        if name := " ".join(re.findall(r"[^\W_]+", hook)):
+            yield "Opening hook", name
+    for key, label, beats in (("moves", "Opening moves", slice(1)),
+                              ("moves", "Later dialogue moves", slice(1, 4)),
+                              ("extended_moves", "Extended moves", slice(None))):
+        moves = story.get(key)
+        if not isinstance(moves, list):
+            continue
+        # A repeated reaction still represents only one published Reel.
+        pairs = moves[beats]
+        for pair in sorted({_label(value).casefold() for value in pairs}):
+            if re.fullmatch(r"[a-z0-9_]+\|[a-z0-9_]+", pair):
+                yield label, pair
+
+
+def _stage(n):
+    if n < 10:
+        return "Collect data"
+    if n < 20:
+        return "Preliminary"
+    if n < 30:
+        return "Compare groups"
+    return "Review evidence"
+
+
+def _v2_report(target, rows, published):
+    groups = defaultdict(lambda: defaultdict(list))
+    samples = []
+    for reel, metrics in rows:
+        story = reel.get("v2_story")
+        if not isinstance(story, dict) or not story:
+            continue
+        views, reach, _, _, shares, _, _, _, watch = metrics
+        share_rate = 100 * shares / reach if reach and shares is not None else None
+        sample = (views, reach, watch, share_rate)
+        if all(value is None for value in sample):
+            continue
+        samples.append(sample)
+        for label, name in _features(story):
+            groups[label][name].append(sample)
+
+    n = len(samples)
+    yield f"V2 readiness {target}h | N={n} | {_stage(n)}"
+    coverage = [f"{key}={sum(row[i] is not None for row in samples)}"
+                for i, key in enumerate(V2_METRICS)]
+    yield f"V2 published={published} | Usable counts | " + " | ".join(coverage)
+    yield (f"Creative selection unchanged. Comparisons require 20 Reels and {MIN_GROUP_SIZE} "
+           "readings per metric in each of two groups.")
+    for label, grouped in groups.items():
+        yield f"{label} | N | " + " | ".join(V2_METRICS)
+        eligible = Counter()
+        for name, group in sorted(grouped.items()):
+            cells = []
+            for metric, column in zip(V2_METRICS, zip(*group)):
+                values = [v for v in column if v is not None]
+                cells.append(f"{median(values):.1f} (n={len(values)})" if values else "-")
+                if len(values) >= MIN_GROUP_SIZE:
+                    eligible[metric] += 1
+            yield f"  • {name} | {len(group)} | " + " | ".join(cells)
+        ready = [metric for metric in V2_METRICS if n >= 20 and eligible[metric] >= 2]
+        yield f"{label} comparison metrics: " + (", ".join(ready) or "none")
+
+
 def format_report(reels: list) -> str:
-    """Compute per-Reel means without changing the history or querying Meta."""
+    """Summarize saved results without changing history or querying Meta."""
     lines = [
-        "Reel performance | Means per Reel, with smaller sample sizes in parentheses.",
+        "Reel performance | Clip, mood and caption tables show means per Reel, with smaller sample sizes in parentheses.",
         "Engagement % = (likes + comments + shares + saves) / reach × 100.",
         "Watch % = average watch time / video length × 100. Replays can exceed 100%.",
         "A dash means unavailable. Comparison windows are 23–30h and 71–78h.",
+        "V2 groups use medians of per-Reel metrics. Shares / reach % = shares / reach × 100.",
     ]
+    published = sum(1 for r in reels or [] if isinstance(r, dict)
+                    and isinstance(r.get("v2_story"), dict) and r["v2_story"])
     for target in (24, 72):
         rows = []
-        late = missing = invalid = 0
+        counts = Counter()
         for reel in reels or []:
-            if not isinstance(reel, dict):
-                invalid += 1
-                continue
-            snapshot = reel.get(f"snapshot_{target}h")
-            if snapshot is None:
-                missing += 1
-                continue
-            if not isinstance(snapshot, dict):
-                invalid += 1
-                continue
-            age = _age_hours(reel, snapshot)
-            if snapshot.get("delayed") or (age is not None and age > target + 6):
-                late += 1
-            elif age is None or age < target - 1:
-                invalid += 1
-            else:
-                metrics = _metrics(reel, snapshot)
-                if all(v is None for v in metrics):
-                    invalid += 1
-                    continue
-                rows.append((reel, metrics))
+            status = snapshot_status(reel, target)
+            counts[status] += 1
+            if status == "comparable":
+                rows.append((reel, _metrics(reel, reel[f"snapshot_{target}h"])))
         lines.append(
-            f"\n{target}h | {len(rows)} comparable, {late} late, "
-            f"{missing} missing, {invalid} invalid or early"
+            f"\n{target}h | {len(rows)} comparable, {counts['late']} late, "
+            f"{counts['missing']} missing, {counts['invalid']} invalid or early"
         )
+        lines.extend(_v2_report(target, rows, published))
         if not rows:
             continue
         for field, label in (("clip", "Clip"), ("song_mood", "Mood"),
                              ("caption_hook", "Caption hook")):
             groups = defaultdict(list)
             for reel, metrics in rows:
-                value = reel.get(field)
-                name = " ".join(value.split()) if isinstance(value, str) else ""
-                # GitHub Actions also recognizes legacy ##[command] inside lines.
-                groups[name.replace("##[", "# #[") or "(unrecorded)"].append(metrics)
+                groups[_label(reel.get(field)) or "(unrecorded)"].append(metrics)
             lines.append(
                 f"{label} | N | Views | Reach | Likes | Comments | Shares | Saves | "
                 "Engagement % | Watch s | Watch %"

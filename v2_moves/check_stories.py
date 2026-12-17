@@ -37,10 +37,20 @@ class StoryChecks(unittest.TestCase):
                     story = extend_story(original, seconds)
                     self.assertEqual(story.duration, seconds)
                     self.assertEqual(story.episode.lines, original.episode.lines)
-                    self.assertEqual(story_record(story), story_record(original))
+                    record = story_record(story)
+                    self.assertEqual(len(record["moves"]), 4)
+                    self.assertEqual("extended_moves" in record, seconds > 8)
+                    extended = record.pop("extended_moves", [])
+                    self.assertEqual(record, story_record(original))
                     tracks = story.episode.father, story.episode.son
+                    expected = []
                     for cue in range(8, seconds, 2):
                         self.assertTrue(any(cue in track.times for track in tracks))
+                        # Sample settled poses after the centered crossfade.
+                        expected.append("|".join(
+                            next(iter(track.sample(cue + .25, centered=True))) for track in tracks
+                        ))
+                    self.assertEqual(extended, expected)
                     scene_at(seconds * FPS - 1, story=story)
                     with self.assertRaises(ValueError):
                         scene_at(seconds * FPS, story=story)

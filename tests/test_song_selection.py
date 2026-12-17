@@ -4,6 +4,49 @@ import pytest
 import requests
 
 import reelbuilder as rb
+import reel_insights
+
+
+@pytest.mark.parametrize("age,expected", [
+    (22.99, "invalid"), (23, "comparable"), (30, "comparable"), (30.01, "late"),
+])
+def test_snapshot_status_windows(age, expected):
+    for target in (24, 72):
+        snap = {"age_hours": age + target - 24, "views": 0}
+        assert reel_insights.snapshot_status({f"snapshot_{target}h": snap}, target) == expected
+
+
+def test_snapshot_status_legacy_and_invalid_readings():
+    status = reel_insights.snapshot_status
+    assert status({}, 24) == "missing"
+    assert status(None, 24) == "invalid"
+    assert status({"snapshot_24h": {"age_hours": 24, "views": False}}, 24) == "invalid"
+    snap = {"fetched_at": "2026-12-16T12:00:00Z", "ig_reels_avg_watch_time": 1000}
+    reel = {"published_at": "2026-12-15T17:30:00+05:30", "snapshot_24h": snap}
+    assert status(reel, 24) == "comparable"
+    snap["delayed"] = True
+    assert status(reel, 24) == "late"
+
+
+def test_song_performance_requires_five_complete_matching_readings():
+    def record(tag, **changes):
+        snap = dict(age_hours=24, reach=100, likes=10, comments=0, shares=0, saved=0)
+        return {"external_metadata": {"tags": [tag]}, "snapshot_24h": {**snap, **changes}}
+
+    candidate = {"_lastfm": {"tags": ["pop"]}}
+    reels = [record("POP") for _ in range(4)] + [record("rock", likes=0)]
+    reels.extend(record("pop", **changes) for changes in [
+        {"age_hours": 31}, {"delayed": True}, {"age_hours": 22}, {"reach": 0},
+        {"reach": None}, {"likes": -1}, {"comments": False}, {"shares": float("nan")},
+        {"saved": None}, {"likes": float("inf")},
+    ])
+    stats = rb._matured_stats(reels)
+    assert len(stats) == 5
+    assert rb._account_perf_score(candidate, stats) == 0.5
+    reels.append(record(" pop "))
+    stats = rb._matured_stats(reels)
+    assert rb._account_perf_score(candidate, stats) == pytest.approx(0.6)
+    assert rb._account_perf_score({}, stats) == 0.5
 
 
 @pytest.fixture

@@ -521,29 +521,31 @@ def _persistence_score(
     return (freq + avg_rank_score) / 2.0
 
 
-def _engagement_rate(snapshot: dict) -> float:
-    reach = snapshot.get("reach") or 1
-    total = (
-        (snapshot.get("likes")    or 0)
-        + (snapshot.get("comments") or 0)
-        + (snapshot.get("shares")   or 0)
-        + (snapshot.get("saved")    or 0)
-    )
-    return total / reach
+def _engagement_rate(snapshot: dict) -> Optional[float]:
+    reach = reel_insights.valid_number(snapshot.get("reach"))
+    actions = [reel_insights.valid_number(snapshot.get(key))
+               for key in ("likes", "comments", "shares", "saved")]
+    if not reach or None in actions:
+        return None
+    return sum(actions) / reach
+
+
+def _performance_tags(metadata: dict) -> set:
+    tags = metadata.get("tags") if isinstance(metadata, dict) else None
+    if not isinstance(tags, list):
+        return set()
+    return {tag.strip().lower() for tag in tags if isinstance(tag, str) and tag.strip()}
 
 
 def _matured_stats(reels: list) -> list:
-    """[(engagement_rate, {lowercased Last.fm tags}), ...] for snapshotted reels."""
+    """Collect complete engagement rates from comparable 24-hour readings."""
     stats = []
     for r in reels:
-        snap = r.get("snapshot_24h")
-        if snap is None:
+        if reel_insights.snapshot_status(r, 24) != "comparable":
             continue
-        tags = {
-            t.lower()
-            for t in ((r.get("external_metadata") or {}).get("tags") or [])
-        }
-        stats.append((_engagement_rate(snap), tags))
+        rate = _engagement_rate(r["snapshot_24h"])
+        if rate is not None:
+            stats.append((rate, _performance_tags(r.get("external_metadata"))))
     return stats
 
 
@@ -553,7 +555,7 @@ def _account_perf_score(track: dict, matured: list) -> float:
     performed on this account, relative to the account average.
       0.5 = neutral (no data, no tags, or exactly average)
       1.0 = similar songs got ≥2× the account-average engagement
-    Shrunk toward 0.5 when only a few similar reels exist.
+    Stay neutral until five comparable reels share at least one tag.
     """
     if not matured:
         return 0.5
@@ -561,21 +563,16 @@ def _account_perf_score(track: dict, matured: list) -> float:
     if account_avg <= 0:
         return 0.5
 
-    tags = {
-        t.lower()
-        for t in ((track.get("_lastfm") or {}).get("tags") or [])
-    }
+    tags = _performance_tags(track.get("_lastfm"))
     if not tags:
         return 0.5
 
     similar = [rate for rate, rtags in matured if rtags & tags]
-    if not similar:
+    if len(similar) < 5:
         return 0.5
 
     relative   = (sum(similar) / len(similar)) / account_avg
-    raw        = max(0.0, min(1.0, relative / 2.0))
-    confidence = min(1.0, len(similar) / 5.0)
-    return 0.5 + confidence * (raw - 0.5)
+    return max(0.0, min(1.0, relative / 2.0))
 
 
 # ============================================================

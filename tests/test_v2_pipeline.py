@@ -1,9 +1,11 @@
 """Data-only pipeline checks. Real rendering and network access are disabled."""
+import io
 import json
 from contextlib import ExitStack
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from unittest.mock import call, patch
@@ -14,6 +16,7 @@ with patch('dotenv.load_dotenv', return_value=False):
     import reelbuilder as rb
 import production
 import demo
+from stories import generate_story
 
 
 def unchanged(state):
@@ -195,6 +198,84 @@ class PipelineChecks(unittest.TestCase):
                 probe.return_value.stdout = json.dumps({'streams': streams})
                 with self.assertRaises(RuntimeError):
                     production.verify_output('unused')
+
+    def test_visual_quality_allows_clean_video_and_held_pose(self):
+        story = generate_story('party', 2)
+        self.assertIn('freeze_dance_rules', story.story_id)
+        for track in (story.episode.father, story.episode.son):
+            self.assertIn((3.0, 'freeze'), track.cues)
+        with patch.object(production.subprocess, 'run') as scan, patch('sys.stderr', new_callable=io.StringIO) as log:
+            scan.return_value.stdout = ''
+            production.check_visual_quality('unused.mp4', story)
+            scan.assert_called_once()
+            self.assertEqual(log.getvalue(), '')
+            # No new subtitle during the third line, from 3.0 to 5.46 seconds.
+            scan.return_value.stdout = (
+                'frame:135 pts:135 pts_time:4.5\nlavfi.freezedetect.freeze_start=3.5\n'
+                'frame:150 pts:150 pts_time:5\nlavfi.freezedetect.freeze_end=5\n'
+            )
+            production.check_visual_quality('unused.mp4', story)
+            self.assertTrue(log.getvalue().strip())
+
+    def test_black_threshold_uses_frame_count_even_at_eof(self):
+        story = production.plan_next('party', [])
+        with patch.object(production.subprocess, 'run') as scan, patch('sys.stderr', new_callable=io.StringIO) as log:
+            scan.return_value.stdout = 'lavfi.black_start=7.93333\n'
+            production.check_visual_quality('unused.mp4', story)
+            self.assertIn('warning', log.getvalue())
+            scan.return_value.stdout = 'lavfi.black_start=7.9\n'
+            with self.assertRaisesRegex(RuntimeError, 'black'):
+                production.check_visual_quality('unused.mp4', story)
+
+    def test_visual_quality_blocks_black_and_missed_cues(self):
+        story = production.plan_next('party', [])
+        cases = {
+            'black opening': 'frame:0 pts:0 pts_time:0\nlavfi.black_start=0\n'
+                             'frame:30 pts:30 pts_time:1\nlavfi.black_end=1\n',
+            'black ending': 'frame:210 pts:210 pts_time:7\nlavfi.black_start=7\n',
+            'frozen reveal': 'frame:90 pts:90 pts_time:3\nlavfi.freezedetect.freeze_start=2\n'
+                             'frame:120 pts:120 pts_time:4\nlavfi.freezedetect.freeze_end=4\n',
+            'frozen ending': 'frame:150 pts:150 pts_time:5\nlavfi.freezedetect.freeze_start=4\n',
+        }
+        with patch.object(production.subprocess, 'run') as scan:
+            for case, metadata in cases.items():
+                with self.subTest(case=case), self.assertRaises(RuntimeError):
+                    scan.return_value.stdout = metadata
+                    production.check_visual_quality('unused.mp4', story)
+
+    def test_visual_quality_blocks_missed_reaction_after_dialogue(self):
+        story = production.extend_story(production.plan_next('party', []), 12)
+        with patch.object(production.subprocess, 'run') as scan:
+            scan.return_value.stdout = ('lavfi.freezedetect.freeze_start=9\n'
+                                        'lavfi.freezedetect.freeze_end=11\n')
+            with self.assertRaisesRegex(RuntimeError, 'reaction'):
+                production.check_visual_quality('unused.mp4', story)
+
+    def test_visual_scan_failure_is_not_a_clean_result(self):
+        story = production.plan_next('party', [])
+        for error in (subprocess.CalledProcessError(1, 'ffmpeg'), subprocess.TimeoutExpired('ffmpeg', 60)):
+            with self.subTest(error=error), patch.object(production.subprocess, 'run', side_effect=error):
+                with self.assertRaises(RuntimeError):
+                    production.check_visual_quality('unused.mp4', story)
+
+    def test_visual_failure_preserves_previous_output_and_skips_offline_planning(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'previous.mp4'
+            output.write_bytes(b'previous')
+            with (
+                patch.object(production, 'encode', side_effect=lambda path, *a, **kw: path.write_bytes(b'new')),
+                patch.object(production, 'verify_output') as verify,
+                patch.object(production, 'check_visual_quality', side_effect=RuntimeError('black frames')) as scan,
+            ):
+                production.prepare('party', [])
+                scan.assert_not_called()
+                with self.assertRaisesRegex(RuntimeError, 'black frames'):
+                    production.prepare('party', [], output, seconds=15)
+                verify.assert_called_once()
+                scan.assert_called_once()
+                self.assertEqual(scan.call_args.args[0], verify.call_args.args[0])
+                self.assertEqual(scan.call_args.args[1].duration, 15)
+                self.assertEqual(output.read_bytes(), b'previous')
 
     def test_unattended_planning(self):
         # Real history may start halfway through a rotation. Only the empty

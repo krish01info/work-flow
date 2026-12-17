@@ -29,19 +29,23 @@ def _move_at(track, t):
 
 
 def story_record(story):
-    """Describe the four scripted beats, independent of animation blending."""
+    """Keep music-only reactions separate from the four dialogue beats."""
     episode = story.episode
-    return {
+
+    def pair_at(t):
+        return f"{_move_at(episode.father, t)}|{_move_at(episode.son, t)}"
+
+    record = {
         "story_id": story.story_id,
         "mood": story.mood,
         "premise": story.story_id.split("/")[1],
         "lines": [normalize_line(text) for _, _, _, text in episode.lines],
-        "moves": [
-            f"{_move_at(episode.father, t)}|{_move_at(episode.son, t)}"
-            for t, *_ in episode.lines
-        ],
+        "moves": [pair_at(t) for t, *_ in episode.lines],
         **{key: getattr(story.opening, key) for key in _STYLES},
     }
+    if story.duration > 8:
+        record["extended_moves"] = [pair_at(t) for t in range(8, story.duration, 2)]
+    return record
 
 
 def _move_pair(value):
