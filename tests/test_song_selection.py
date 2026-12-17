@@ -238,3 +238,30 @@ def test_manual_numeric_id_rejects_resolved_title_and_artist_duplicate(selection
 
     with pytest.raises(RuntimeError, match="matched by title/artist"):
         rb.resolve_manual_audio({})
+
+
+@pytest.mark.parametrize("env,expected", [
+    ({}, "auto"),
+    ({"MANUAL_AUDIO_ID": ""}, "auto"),
+    ({"MANUAL_AUDIO_ID": "   "}, "auto"),
+    ({"MANUAL_AUDIO_ID": "1234567890"}, "manual"),
+    ({"MANUAL_AUDIO_ID": "Love Story"}, "manual"),
+    ({"SELECTION_MODE": "auto", "MANUAL_AUDIO_ID": "Love Story"}, "auto"),
+    ({"SELECTION_MODE": " Manual "}, "manual"),
+])
+def test_song_box_picks_selection_mode(env, expected):
+    assert rb._selection_mode(env) == expected
+
+
+def test_publishing_workflow_has_one_optional_song_box():
+    yaml = pytest.importorskip("yaml")
+    from pathlib import Path
+
+    wf = yaml.safe_load(Path(".github/workflows/generate-video.yml").read_text(encoding="utf-8"))
+    inputs = wf[True]["workflow_dispatch"]["inputs"]  # PyYAML reads "on" as True
+    assert list(inputs) == ["song"]
+    assert inputs["song"]["required"] is False
+    env = wf["jobs"]["build-and-publish-reel"]["steps"]
+    builder = next(s for s in env if s.get("name") == "Run Reel Builder")["env"]
+    assert "SELECTION_MODE" not in builder
+    assert builder["MANUAL_AUDIO_ID"] == "${{ github.event.inputs.song || '' }}"

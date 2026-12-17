@@ -10,17 +10,10 @@ on:
     - cron: '17 13 * * *'
   workflow_dispatch:
     inputs:
-      mode:
-        description: "Music selection mode"
-        required: true
-        default: "auto"
-        type: choice
-        options:
-          - auto
-          - manual
-      audio_id:
-        description: "Instagram audio ID (manual mode only — leave empty for auto)"
+      song:
+        description: "Song for this reel: Instagram audio ID or song title. Leave empty to pick automatically."
         required: false
+        default: ""
         type: string
 
 concurrency:
@@ -87,18 +80,17 @@ jobs:
 
       - name: Validate inputs
         env:
-          MODE: ${{ github.event.inputs.mode || 'auto' }}
-          AID: ${{ github.event.inputs.audio_id || '' }}
+          SONG: ${{ github.event.inputs.song || '' }}
         run: |
           if [[ "$REEL_RENDERER" != "clips" && "$REEL_RENDERER" != "v2" ]]; then
             echo "::error::REEL_RENDERER must be clips or v2"
             exit 1
           fi
-          echo "Selection mode : $MODE"
-          echo "Audio ID given : $([ -n "$AID" ] && echo 'yes' || echo 'no')"
-          if [[ "$MODE" == "manual" && -z "$AID" ]]; then
-            echo "::error::Manual mode requires an audio_id. Re-run the workflow and enter an Instagram audio ID."
-            exit 1
+          # An empty or blank song box means automatic selection.
+          if [[ -n "${SONG//[[:space:]]/}" ]]; then
+            echo "Song selection : manual (your song)"
+          else
+            echo "Song selection : auto"
           fi
 
       - name: Run Reel Builder
@@ -134,9 +126,8 @@ jobs:
           ASSET_AUDIO_BOOST:      "1.8"
           # Last.fm API key for external music metadata (optional)
           LASTFM_API_KEY:         ${{ secrets.LASTFM_API_KEY }}
-          # Selection mode: auto (default) or manual
-          SELECTION_MODE:         ${{ github.event.inputs.mode || 'auto' }}
-          MANUAL_AUDIO_ID:        ${{ github.event.inputs.audio_id || '' }}
+          # Song from the manual run's box (audio ID or title). Empty = auto.
+          MANUAL_AUDIO_ID:        ${{ github.event.inputs.song || '' }}
         run: |
           set -euo pipefail
           echo "Running commit: $(git rev-parse HEAD)"

@@ -190,9 +190,18 @@ CANDIDATE_HISTORY_WINDOW = int(os.getenv("CANDIDATE_HISTORY_WINDOW", "10"))
 
 # Selection mode
 # "auto"   — intelligent scoring pipeline (default / scheduled runs)
-# "manual" — caller supplies an explicit audio_id
-SELECTION_MODE  = os.getenv("SELECTION_MODE",  "auto").strip().lower()
+# "manual" — caller supplies an Instagram audio ID or song title
+# A song in MANUAL_AUDIO_ID selects manual mode unless SELECTION_MODE is set.
+def _selection_mode(env=os.environ) -> str:
+    """Explicit SELECTION_MODE wins; otherwise a given song means manual."""
+    explicit = env.get("SELECTION_MODE", "").strip().lower()
+    if explicit:
+        return explicit
+    return "manual" if env.get("MANUAL_AUDIO_ID", "").strip() else "auto"
+
+
 MANUAL_AUDIO_ID = os.getenv("MANUAL_AUDIO_ID", "").strip()
+SELECTION_MODE  = _selection_mode()
 
 
 def _utcnow() -> datetime:

@@ -4,7 +4,7 @@ Updated on 17 December 2026. Start with the [roadmap](doc/ROADMAP.md) for conten
 
 ## Publishing and analytics
 
-- The [publishing workflow](.github/workflows/generate-video.yml) is scheduled once daily at 13:17 UTC (18:47 IST). Its manual trigger supports automatic song selection or manual selection with an Instagram audio ID. Both modes can publish.
+- The [publishing workflow](.github/workflows/generate-video.yml) is scheduled once daily at 13:17 UTC (18:47 IST). A manual run (**Actions → Run workflow**) shows one optional **song** box. Enter an Instagram audio ID or a song title to use that song. Leave it empty to pick a song automatically, as on scheduled runs. Manual runs publish right away. A title must match closely, and a song that was already published is refused. An audio ID is the most reliable choice.
 - [Reel Builder](reelbuilder.py) checks older reels for insights, selects or resolves a song, prepares the video and caption, and uploads the video to Drive. It creates and publishes the Instagram container, attempts the first comment, cleans up Drive, and records the reel. The workflow persists [music and reel history](assets/music_history.json).
 - [Reel Report](reel_report.py) reports 24-hour and 72-hour results separately. Confirm watch-time availability and collect comparable readings from new reels before evaluating performance.
 
