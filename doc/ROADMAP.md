@@ -59,11 +59,11 @@ These are the starting statuses. Use the step numbers below when planning work a
 
 ### Step 7 daily clip selection, 17 December 2026
 
-- **Selection.** [The pipeline](../reelbuilder.py) walks the US, UK, Canadian and Australian Apple charts in rank order and searches original sounds for each unposted, non-holiday hit. It uses the first clip that passes the matching rules, pacing searches two seconds apart within 30 searches and three minutes. A failed search skips that song. A rate limit, any other failure or no usable clip falls back to catalog music. The repository variable `INTL_CLIPS=false` switches clips off.
+- **Selection.** [The pipeline](../reelbuilder.py) walks the US, UK, Canadian and Australian Apple charts in rank order and searches original sounds for each unposted, non-holiday hit. It uses the first clip that passes the matching rules, pacing searches two seconds apart within 30 searches and three minutes. A failed search skips that song. A rate limit, any other failure or no usable clip falls back to catalog music. Clips need the V2 renderer; the stock renderer keeps catalog music. The repository variable `INTL_CLIPS=false` switches clips off.
 - **Length.** Clip Reels last the clip's whole seconds, 8–30. Music Reels keep the 8–15 second cap. The V2 story supports up to 30 seconds.
 - **Records and report.** Each Reel records its audio type, source, chart country and rank, and clip title. Posted clip IDs and chart songs are blocked from repeats. The [report](../reel_report.py) groups V2 results by audio source and by 8–15, 16–22 and 23–30 second lengths.
 - **Manual song box.** Audio ID lookups now send the required `user_id`, which the earlier lookup omitted. An original-sound ID is used as a clip; clips under eight seconds are refused.
-- Ruff, 237 tests (58 subtests) and the offline V2 checks passed locally, including a 30-second story frame check. No render, hosted run or live publish was performed. The live clip search, Instagram song credit on clip Reels, 30-second playback and audience impact remain unverified.
+- After review fixes (MBID repeat check, normalized chart keys, uploader name removed from manual clips), Ruff, 241 tests (58 subtests) and the offline V2 checks passed locally, including a 30-second story frame check. No render, hosted run or live publish was performed. The live clip search, Instagram song credit on clip Reels, 30-second playback and audience impact remain unverified.
 
 ### Step 8 local checks, 17 December 2026
 

@@ -41,6 +41,7 @@ def route(monkeypatch):
     monkeypatch.setattr(requests.sessions.Session, "request",
                         Mock(side_effect=AssertionError("Unexpected live HTTP request")))
     monkeypatch.setattr(rb, "INTL_CLIPS_ENABLED", True)
+    monkeypatch.setattr(rb, "REEL_RENDERER", "v2")
     monkeypatch.setattr(rb, "INTL_CHART_COUNTRIES", ["us", "gb"])
     monkeypatch.setattr(rb, "IG_USER_ID", "acct")
     monkeypatch.setattr(rb, "LASTFM_API_KEY", None)
@@ -194,6 +195,7 @@ def manual(monkeypatch):
     monkeypatch.setattr(requests.sessions.Session, "request",
                         Mock(side_effect=AssertionError("Unexpected live HTTP request")))
     monkeypatch.setattr(rb, "IG_USER_ID", "acct")
+    monkeypatch.setattr(rb, "REEL_RENDERER", "v2")
     monkeypatch.setattr(rb, "load_history", lambda: {"used_song_keys": []})
 
     def run(raw, reply):
@@ -217,8 +219,10 @@ def test_manual_audio_id_lookup_sends_user_id(manual):
 def test_manual_clip_id_is_used_as_a_clip(manual):
     state, _ = manual("834385119289748", {
         "audio_id": "834385119289748", "title": "Choosin Texas -Ella Langley",
-        "duration_in_ms": 9300, "audio_type": "original_sound", "ig_username": "uploader"})
+        "duration_in_ms": 9300, "audio_type": "original_sound", "ig_username": "uploader",
+        "artist": "uploader", "display_artist": "uploader"})
     assert state["audio_type"] == "original_sound"
+    assert not {"artist", "display_artist"} & set(state["audio_metadata"])
     assert state["audio_id"] == "834385119289748"
     assert state["clip_title"] == state["audio_title"] == "Choosin Texas -Ella Langley"
     assert rb._artist(state["audio_metadata"]) == ""
@@ -241,3 +245,53 @@ def test_report_groups_by_audio_source_and_length():
     for name in ("intl_chart", "music", "(unrecorded)"):
         assert f"  • {name} |" in text
     assert "  • 8-15s |" in text and "  • 23-30s |" in text
+
+
+def test_song_posted_under_another_listing_is_skipped(route, monkeypatch):
+    history, searches, _ = route
+    history["used_song_keys"] = ["mbid:m-texas"]
+    monkeypatch.setattr(rb, "_lastfm_for", lambda h, track, title, artist:
+                        {"mbid": "m-texas"} if title == "Choosin' Texas" else None)
+    state = rb.select_music({})
+    assert state["audio_id"] == "221"
+    assert searches == ["Choosin' Texas Ella Langley", "Janice STFU Drake"]
+
+
+def test_stock_renderer_keeps_catalog_music(route, monkeypatch):
+    _, searches, catalog = route
+    monkeypatch.setattr(rb, "REEL_RENDERER", "clips")
+    assert rb.select_music({})["audio_source"] == "music"
+    assert searches == []
+
+
+def test_manual_clip_is_refused_on_the_stock_renderer(manual, monkeypatch):
+    monkeypatch.setattr(rb, "REEL_RENDERER", "clips")
+    with pytest.raises(RuntimeError, match="REEL_RENDERER=v2"):
+        manual("834", {"audio_id": "834", "title": "Clip", "duration_in_ms": 9300,
+                       "audio_type": "original_sound"})
+
+
+def test_chart_record_blocks_later_spellings():
+    history = {"reels": [], "used_song_keys": []}
+    meta = {"audio_id": "111", "title": "Song (feat. Guest)", "artist": "Artist & Guest",
+            "audio_type": "original_sound"}
+    state = {"media_id": "reel", "audio_metadata": meta, "audio_source": "intl_chart"}
+    with patch.object(rb, "load_history", return_value=history), patch.object(rb, "save_history"):
+        rb.record_new_reel(state)
+    later = {"us": [{"name": "Song", "artist": "Artist", "genres": []}]}
+    assert rb.international_hits(later, set(history["used_song_keys"])) == []
+
+
+def test_manual_clips_with_generic_titles_are_told_apart(manual, monkeypatch):
+    history = {"reels": [], "used_song_keys": []}
+    reply = {"title": "Original audio", "duration_in_ms": 9300,
+             "audio_type": "original_sound", "display_artist": "uploader"}
+    state, _ = manual("100", {**reply, "audio_id": "100"})
+    with patch.object(rb, "load_history", return_value=history), patch.object(rb, "save_history"):
+        rb.record_new_reel({**state, "media_id": "reel"})
+    assert history["used_song_keys"] == ["meta:100"]
+
+    monkeypatch.setattr(rb, "load_history", lambda: history)
+    assert manual("200", {**reply, "audio_id": "200"})[0]["audio_id"] == "200"
+    with pytest.raises(RuntimeError, match="already been"):
+        manual("100", {**reply, "audio_id": "100"})

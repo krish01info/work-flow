@@ -34,6 +34,7 @@ from song_metadata import (
 from song_selection import (
     CLIP_MAX_SECONDS,
     CLIP_MIN_SECONDS,
+    chart_song_keys,
     clip_search_query,
     duration_seconds,
     fetch_meta_catalog,
@@ -874,7 +875,9 @@ def _fetch_meta_catalog(status: Optional[dict] = None) -> list:
 def select_music(state: ReelState) -> ReelState:
     """Automatic route: an international chart hit's short original-sound
     clip when one qualifies, otherwise catalog music as before."""
-    if INTL_CLIPS_ENABLED:
+    if INTL_CLIPS_ENABLED and REEL_RENDERER != "v2":
+        print("\n[CLIPS] Clip Reels need the V2 renderer — using catalog music.")
+    elif INTL_CLIPS_ENABLED:
         try:
             picked = _select_international_clip(state)
         except Exception as exc:
@@ -981,8 +984,14 @@ def _select_international_clip(state: ReelState) -> Optional[ReelState]:
             print(f"  #{hit['rank']} {hit['country'].upper()} '{name}' — {artist}: "
                   f"no usable clip ({len(verdicts)} checked)")
             continue
+        track = {**best, "title": name, "artist": artist}
+        lastfm = _lastfm_for(history, track, name, _primary_artist(artist))
+        if is_used_song(track, used, lastfm):
+            print(f"  #{hit['rank']} {hit['country'].upper()} '{name}': already posted "
+                  "under another listing")
+            continue
         quality = next(reason for clip, _, reason in verdicts if clip is best)
-        selected = (hit, best, quality)
+        selected = (hit, best, quality, lastfm)
         break
 
     print(f"  Searched {searches} song(s) in {time.monotonic() - start:.0f}s.")
@@ -991,7 +1000,7 @@ def _select_international_clip(state: ReelState) -> Optional[ReelState]:
         save_history(history)   # keeps the refreshed chart cache
         return None
 
-    hit, clip, quality = selected
+    hit, clip, quality, lastfm = selected
     audio_id = str(clip.get("audio_id") or clip.get("id"))
     seconds = duration_seconds(clip)
     clip_title = " ".join(str(clip.get("title") or "").split())
@@ -1004,7 +1013,7 @@ def _select_international_clip(state: ReelState) -> Optional[ReelState]:
         "audio_type": "original_sound",
         "clip_title": clip_title,
     }
-    track["_lastfm"] = _lastfm_for(history, track, hit["name"], _primary_artist(hit["artist"]))
+    track["_lastfm"] = lastfm
     track["_meta_rank"] = None
     mood = _song_mood(track, {"genres": hit.get("genres") or []})
     save_history(history)
@@ -2241,6 +2250,12 @@ def _delete_drive_file(file_id: str) -> None:
 # (runs after publish_reel, before END)
 # ============================================================
 
+def _uploader_clip(state: dict, meta: dict) -> bool:
+    """An original sound with no known song artist (a manual clip ID)."""
+    kind = state.get("audio_type") or meta.get("audio_type")
+    return kind == "original_sound" and not _artist(meta)
+
+
 def record_new_reel(state: ReelState) -> ReelState:
     """
     Save the initial history record for the just-published Reel.
@@ -2296,9 +2311,20 @@ def record_new_reel(state: ReelState) -> ReelState:
 
     # Register all three key tiers so the song can never be selected again
     used = set(history.get("used_song_keys", []))
-    if key != "text:|":      # an empty title+artist key would block every untitled song
-        used.add(key)
-    used |= _all_song_keys(audio_meta, lastfm)
+    if _uploader_clip(state, audio_meta):
+        # Uploaders reuse generic titles such as "Original audio"; only the
+        # audio ID identifies a manual clip with no song artist.
+        clip_id = audio_meta.get("audio_id") or audio_meta.get("id") or state.get("audio_id")
+        if clip_id:
+            used.add(f"meta:{clip_id}")
+    else:
+        if key != "text:|":  # an empty title+artist key would block every untitled song
+            used.add(key)
+        used |= _all_song_keys(audio_meta, lastfm)
+    if state.get("audio_source") == "intl_chart":
+        # Later charts may spell the song without its credits or co-artists.
+        used |= chart_song_keys(str(audio_meta.get("title") or ""),
+                                str(audio_meta.get("artist") or ""))
     history["used_song_keys"] = sorted(used)
 
     # Update last_candidate_keys in history
@@ -2391,8 +2417,15 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
 
         track = metadata
         if track.get("audio_type") == "original_sound":
-            # A clip's uploader is not the song's artist; keep the clip title.
+            # A clip's uploader is not the song's artist; keep the clip title
+            # and drop the artist fields so the caption and history skip them.
+            track = metadata = {k: v for k, v in metadata.items()
+                                if k not in ("artist", "display_artist")}
             artist = None
+            if REEL_RENDERER != "v2":
+                raise RuntimeError(
+                    "MANUAL mode: original-sound clips need REEL_RENDERER=v2."
+                )
             if duration < CLIP_MIN_SECONDS:
                 raise RuntimeError(
                     f"MANUAL mode: clip '{raw_input}' lasts {duration:.1f}s; "
@@ -2402,7 +2435,9 @@ def resolve_manual_audio(state: ReelState) -> ReelState:
                 print(f"  NOTE: clip lasts {duration:.1f}s; the Reel will stop at "
                       f"{CLIP_MAX_SECONDS:g}s.")
 
-        if is_used_song(track, used_keys):
+        clip_key = f"meta:{track.get('audio_id') or track.get('id') or raw_input}"
+        if (clip_key in used_keys if _uploader_clip({}, track)
+                else is_used_song(track, used_keys)):
             raise RuntimeError(
                 f"MANUAL mode: '{title}' by {artist} has already been "
                 f"published (matched by title/artist) and cannot be reused."

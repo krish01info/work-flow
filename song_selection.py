@@ -126,6 +126,16 @@ def pick_clip(clips: list[dict], song: str, artist: str, used_keys=frozenset()):
     return best, verdicts
 
 
+def chart_song_keys(name: str, artist: str) -> set[str]:
+    """History keys for every spelling of a chart song: with and without
+    credit brackets, and with the full or lead artist."""
+    keys: set[str] = set()
+    for title in (name, clean_song_title(name)):
+        for who in (artist, primary_artist(artist)):
+            keys |= all_song_keys({"title": title, "artist": who})
+    return keys
+
+
 def international_hits(charts: dict[str, list], used_keys: set[str] = frozenset()) -> list[dict]:
     """Chart songs in best-rank order across countries, without repeats.
 
@@ -160,10 +170,7 @@ def international_hits(charts: dict[str, list], used_keys: set[str] = frozenset(
     for row in rows:
         key = identity(row)
         genres_by_song.setdefault(key, []).extend(row["genres"])
-        names = keys_by_song.setdefault(key, set())
-        for title in (row["name"], clean_song_title(row["name"])):
-            for artist in (row["artist"], primary_artist(row["artist"])):
-                names |= all_song_keys({"title": title, "artist": artist})
+        keys_by_song.setdefault(key, set()).update(chart_song_keys(row["name"], row["artist"]))
 
     used = set(used_keys)
     hits, seen = [], set()
