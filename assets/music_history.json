@@ -76,6 +76,7 @@
     "meta:28864467843244592",
     "meta:29124451627197798",
     "meta:29216322498058460",
+    "meta:29574517108882846",
     "meta:32923527030627785",
     "meta:349022967657826",
     "meta:40531690823144406",
@@ -109,6 +110,7 @@
     "text:bindaas|",
     "text:boston|stella lefty",
     "text:bot love|",
+    "text:carol of the bells|john williams",
     "text:chanp ke reel banaib ho2|",
     "text:choosin texas|ella langley",
     "text:cold sunset|",
@@ -14931,7 +14933,20 @@
       "chart_rank": 24,
       "clip_title": "wonderful christmastime - paul mccartney",
       "external_metadata": null,
-      "snapshot_24h": null,
+      "snapshot_24h": {
+        "views": 162,
+        "plays": 162,
+        "reach": 130,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "ig_reels_avg_watch_time": 6637,
+        "ig_reels_video_view_total_time": 869550,
+        "fetched_at": "2026-12-24T19:34:46.935068Z",
+        "age_hours": 23.90673725222222,
+        "delayed": false
+      },
       "snapshot_72h": null,
       "v2_story": {
         "story_id": "unknown/last_percent/1-0",
@@ -14955,6 +14970,56 @@
         "lighting": "pulse",
         "extended_moves": [
           "tap|glance",
+          "nod|sway"
+        ]
+      }
+    },
+    {
+      "song_id": "29574517108882846",
+      "song_key": "meta:29574517108882846",
+      "title": "Carol of the Bells",
+      "artist": "John Williams",
+      "duration_s": 9.541,
+      "video_duration_s": 9,
+      "published_at": "2026-12-24T19:36:24.093935Z",
+      "reel_id": "18011132786793138",
+      "selection_mode": "auto",
+      "selected_score": null,
+      "selection_reason": "intl_clip chart=GB#28 clean title clip_s=9.5 mood=unknown",
+      "caption_hook": "NEW SONG. GUESS IT!",
+      "song_mood": "unknown",
+      "clip": "v2/cafe",
+      "first_comment": "who are you sending this to? 👀",
+      "meta_rank": null,
+      "audio_type": "original_sound",
+      "audio_source": "intl_chart",
+      "chart_country": "gb",
+      "chart_rank": 28,
+      "clip_title": "John Williams • Carol of the Bells",
+      "external_metadata": null,
+      "snapshot_24h": null,
+      "snapshot_72h": null,
+      "v2_story": {
+        "story_id": "unknown/dad_knows_the_intro/0-1",
+        "mood": "unknown",
+        "premise": "dad_knows_the_intro",
+        "lines": [
+          "new song guess it",
+          "new huh",
+          "that was my ringtone",
+          "did you ever pick up"
+        ],
+        "moves": [
+          "arms_crossed|tap",
+          "listen|glance",
+          "nod|glance",
+          "salute|laugh"
+        ],
+        "location": "cafe",
+        "palette": "ice",
+        "shot": "duo",
+        "lighting": "spotlight",
+        "extended_moves": [
           "nod|sway"
         ]
       }
@@ -15164,7 +15229,7 @@
   ],
   "chart_cache": {
     "us": {
-      "cached_at": "2026-12-23T19:38:19.178948Z",
+      "cached_at": "2026-12-24T19:34:46.950934Z",
       "songs": [
         {
           "name": "All I Want for Christmas Is You",
@@ -15248,7 +15313,7 @@
           ]
         },
         {
-          "name": "It's Beginning to Look a Lot like Christmas",
+          "name": "It's Beginning To Look a Lot Like Christmas",
           "artist": "Michael Bublé",
           "genres": [
             "Holiday"
@@ -15259,6 +15324,23 @@
           "artist": "Elton John",
           "genres": [
             "Pop"
+          ]
+        },
+        {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Darlene Love",
+          "genres": [
+            "Holiday",
+            "Pop"
+          ]
+        },
+        {
+          "name": "A Holly Jolly Christmas (Single Version)",
+          "artist": "Burl Ives",
+          "genres": [
+            "Holiday",
+            "Soundtrack",
+            "Singer/Songwriter"
           ]
         },
         {
@@ -15276,27 +15358,10 @@
           ]
         },
         {
-          "name": "Christmas (Baby Please Come Home)",
-          "artist": "Darlene Love",
-          "genres": [
-            "Holiday",
-            "Pop"
-          ]
-        },
-        {
           "name": "Please Come Home for Christmas",
           "artist": "Eagles",
           "genres": [
             "Holiday"
-          ]
-        },
-        {
-          "name": "A Holly Jolly Christmas (Single Version)",
-          "artist": "Burl Ives",
-          "genres": [
-            "Holiday",
-            "Soundtrack",
-            "Singer/Songwriter"
           ]
         },
         {
@@ -15308,10 +15373,10 @@
           ]
         },
         {
-          "name": "Choosin' Texas",
-          "artist": "Ella Langley",
+          "name": "What Christmas Means To Me",
+          "artist": "Stevie Wonder",
           "genres": [
-            "Country"
+            "Holiday"
           ]
         },
         {
@@ -15319,13 +15384,6 @@
           "artist": "Chuck Berry",
           "genres": [
             "Rock"
-          ]
-        },
-        {
-          "name": "What Christmas Means To Me",
-          "artist": "Stevie Wonder",
-          "genres": [
-            "Holiday"
           ]
         },
         {
@@ -15344,32 +15402,18 @@
           ]
         },
         {
+          "name": "White Christmas",
+          "artist": "Bing Crosby",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
           "name": "Santa Baby (Remastered 2001)",
           "artist": "Eartha Kitt",
           "genres": [
             "Jazz",
             "Rock"
-          ]
-        },
-        {
-          "name": "Officially Christmas",
-          "artist": "Dan + Shay",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
-          "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "White Christmas",
-          "artist": "Bing Crosby",
-          "genres": [
-            "Holiday"
           ]
         },
         {
@@ -15380,29 +15424,22 @@
           ]
         },
         {
-          "name": "In A Minute",
-          "artist": "Lil Baby",
+          "name": "Officially Christmas",
+          "artist": "Dan + Shay",
           "genres": [
-            "Hip-Hop/Rap"
+            "Holiday"
           ]
         },
         {
-          "name": "Christmas Tree Farm",
-          "artist": "Taylor Swift",
+          "name": "Choosin' Texas",
+          "artist": "Ella Langley",
           "genres": [
-            "Pop"
+            "Country"
           ]
         },
         {
-          "name": "Freestyle",
-          "artist": "Lil Baby",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-          "artist": "Gwen Stefani",
+          "name": "Santa Claus Is Coming To Town",
+          "artist": "Jackson 5",
           "genres": [
             "Holiday"
           ]
@@ -15416,31 +15453,17 @@
           ]
         },
         {
-          "name": "Janice STFU",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Santa Claus Is Coming To Town",
-          "artist": "Jackson 5",
+          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+          "artist": "Gwen Stefani",
           "genres": [
             "Holiday"
           ]
         },
         {
-          "name": "WAIT FOR U (feat. Drake & Tems)",
-          "artist": "Future",
+          "name": "Christmas Tree Farm",
+          "artist": "Taylor Swift",
           "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Last Thing You Need",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
+            "Pop"
           ]
         },
         {
@@ -15451,20 +15474,6 @@
           ]
         },
         {
-          "name": "LIKE ME (feat. 42 Dugg & Lil Baby)",
-          "artist": "Future",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "BbY WOW",
-          "artist": "KAROL G, Judeline & rusowsky",
-          "genres": [
-            "Latin"
-          ]
-        },
-        {
           "name": "Snowman",
           "artist": "Sia",
           "genres": [
@@ -15472,43 +15481,8 @@
           ]
         },
         {
-          "name": "Been By Now",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Best I Ever Had",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "the cure",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Wicked Games",
-          "artist": "The Weeknd",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "MSG (feat. SZA)",
+          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
           "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Marvins Room",
-          "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -15521,8 +15495,184 @@
           ]
         },
         {
+          "name": "In A Minute",
+          "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Santa, Can't You Hear Me",
+          "artist": "Kelly Clarkson & Ariana Grande",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Freestyle",
+          "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Janice STFU",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
           "name": "take me home (4 christmas)",
           "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Baby, It's Cold Outside (feat. Kelly Clarkson)",
+          "artist": "John Legend",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Someday At Christmas",
+          "artist": "Stevie Wonder",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "WAIT FOR U (feat. Drake & Tems)",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Little Saint Nick",
+          "artist": "The Beach Boys",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "BbY WOW",
+          "artist": "KAROL G, Judeline & rusowsky",
+          "genres": [
+            "Latin"
+          ]
+        },
+        {
+          "name": "LIKE ME (feat. 42 Dugg & Lil Baby)",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Blue Christmas",
+          "artist": "Elvis Presley & Kane Brown",
+          "genres": [
+            "Holiday",
+            "Country"
+          ]
+        },
+        {
+          "name": "Last Thing You Need",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "I Saw Mommy Kissing Santa Claus",
+          "artist": "Jackson 5",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Under The Mistletoe",
+          "artist": "Kelly Clarkson & Brett Eldredge",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Deck the Hall",
+          "artist": "Nat \"King\" Cole",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Best I Ever Had",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Been By Now",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Wicked Games",
+          "artist": "The Weeknd",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Oh Santa! (feat. Ariana Grande & Jennifer Hudson)",
+          "artist": "Mariah Carey",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Mary, Did You Know?",
+          "artist": "Pentatonix",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "MSG (feat. SZA)",
+          "artist": "Don Toliver",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "All I Want For Christmas Is You",
+          "artist": "Kelly Clarkson",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Marvins Room",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Have Yourself A Merry Little Christmas",
+          "artist": "Judy Garland",
           "genres": [
             "Pop"
           ]
@@ -15542,8 +15692,8 @@
           ]
         },
         {
-          "name": "Santa, Can't You Hear Me",
-          "artist": "Kelly Clarkson & Ariana Grande",
+          "name": "Mele Kalikimaka (Merry Christmas)",
+          "artist": "Bing Crosby & The Andrews Sisters",
           "genres": [
             "Holiday"
           ]
@@ -15556,59 +15706,10 @@
           ]
         },
         {
-          "name": "Housewife",
-          "artist": "Tate McRae",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Wants and Needs (feat. Lil Baby)",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "deja vu",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Someday At Christmas",
-          "artist": "Stevie Wonder",
+          "name": "(There's No Place Like) Home for the Holidays (1954 Version)",
+          "artist": "Perry Como",
           "genres": [
             "Holiday"
-          ]
-        },
-        {
-          "name": "Little Saint Nick",
-          "artist": "The Beach Boys",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Kacey Talk",
-          "artist": "YoungBoy Never Broke Again",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Exit",
-          "artist": "YoungBoy Never Broke Again",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         },
         {
@@ -15619,15 +15720,64 @@
           ]
         },
         {
-          "name": "Under The Mistletoe",
-          "artist": "Kelly Clarkson & Brett Eldredge",
+          "name": "Happy Xmas (War Is Over) [The Ultimate Mix]",
+          "artist": "John Lennon & Yoko Ono",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Wants and Needs (feat. Lil Baby)",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Housewife",
+          "artist": "Tate McRae",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "deja vu",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Kacey Talk",
+          "artist": "YoungBoy Never Broke Again",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Blue Christmas",
+          "artist": "Elvis Presley",
           "genres": [
             "Holiday"
           ]
         },
         {
-          "name": "Baby, It's Cold Outside (feat. Kelly Clarkson)",
-          "artist": "John Legend",
+          "name": "Up On The House Top (Ho Ho Ho) [with Carl Cotner and His Orchestra]",
+          "artist": "Gene Autry",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Happy Holiday / The Holiday Season",
+          "artist": "Andy Williams",
           "genres": [
             "Holiday"
           ]
@@ -15640,8 +15790,29 @@
           ]
         },
         {
+          "name": "Jingle Bells",
+          "artist": "Frank Sinatra",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
           "name": "Sum 2 Prove",
           "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Right On",
+          "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Exit",
+          "artist": "YoungBoy Never Broke Again",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -15654,31 +15825,17 @@
           ]
         },
         {
+          "name": "Girls Need Love",
+          "artist": "Summer Walker",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
           "name": "I'm The Problem",
           "artist": "Morgan Wallen",
           "genres": [
             "Country"
-          ]
-        },
-        {
-          "name": "I Saw Mommy Kissing Santa Claus",
-          "artist": "Jackson 5",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Right On",
-          "artist": "Lil Baby",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Knife Talk (feat. 21 Savage & Project Pat)",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         },
         {
@@ -15689,10 +15846,10 @@
           ]
         },
         {
-          "name": "Mary, Did You Know?",
-          "artist": "Pentatonix",
+          "name": "Knife Talk (feat. 21 Savage & Project Pat)",
+          "artist": "Drake",
           "genres": [
-            "Holiday"
+            "Hip-Hop/Rap"
           ]
         },
         {
@@ -15703,46 +15860,27 @@
           ]
         },
         {
-          "name": "Oh Santa! (feat. Ariana Grande & Jennifer Hudson)",
-          "artist": "Mariah Carey",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Deck the Hall",
-          "artist": "Nat \"King\" Cole",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Girls Need Love",
-          "artist": "Summer Walker",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "All I Want For Christmas Is You",
-          "artist": "Kelly Clarkson",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Blue Christmas",
-          "artist": "Elvis Presley & Kane Brown",
-          "genres": [
-            "Holiday",
-            "Country"
-          ]
-        },
-        {
           "name": "Snooze",
           "artist": "SZA",
           "genres": [
             "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Winter Wonderland",
+          "artist": "Aretha Franklin",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Do They Know It's Christmas? (Original 1984 Version)",
+          "artist": "Band Aid",
+          "genres": [
+            "Holiday",
+            "Alternative",
+            "Pop",
+            "Rock"
           ]
         },
         {
@@ -15753,31 +15891,10 @@
           ]
         },
         {
-          "name": "No Flockin",
-          "artist": "Kodak Black",
+          "name": "My Favourite Things",
+          "artist": "Tony Bennett",
           "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Have Yourself A Merry Little Christmas",
-          "artist": "Judy Garland",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Be Her",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Broken Window Serenade",
-          "artist": "Whiskey Myers",
-          "genres": [
-            "Country"
+            "Holiday"
           ]
         },
         {
@@ -15788,36 +15905,29 @@
           ]
         },
         {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
+          "name": "Broken Window Serenade",
+          "artist": "Whiskey Myers",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Mele Kalikimaka (Merry Christmas)",
-          "artist": "Bing Crosby & The Andrews Sisters",
+          "name": "Be Her",
+          "artist": "Ella Langley",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Christmas Time Is Here (Vocal Version)",
+          "artist": "Vince Guaraldi Trio",
           "genres": [
             "Holiday"
           ]
         },
         {
-          "name": "Don't We",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "God's Plan",
-          "artist": "Drake",
+          "name": "No Flockin",
+          "artist": "Kodak Black",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -15834,49 +15944,6 @@
           "artist": "SZA",
           "genres": [
             "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Money In The Grave (feat. Rick Ross)",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Last Night",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "(There's No Place Like) Home for the Holidays (1954 Version)",
-          "artist": "Perry Como",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
-          "genres": [
-            "Alternative",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Vette Motors",
-          "artist": "YoungBoy Never Broke Again",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Leave You Alone (feat. Ne-Yo)",
-          "artist": "Jeezy",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         }
       ]
@@ -16608,7 +16675,7 @@
       ]
     },
     "gb": {
-      "cached_at": "2026-12-23T19:38:20.244300Z",
+      "cached_at": "2026-12-24T19:34:47.574323Z",
       "songs": [
         {
           "name": "Last Christmas (Single Version)",
@@ -16632,16 +16699,16 @@
           ]
         },
         {
+          "name": "Fairytale of New York (feat. Kirsty MacColl)",
+          "artist": "The Pogues",
+          "genres": []
+        },
+        {
           "name": "Step into Christmas",
           "artist": "Elton John",
           "genres": [
             "Pop"
           ]
-        },
-        {
-          "name": "Fairytale of New York (feat. Kirsty MacColl)",
-          "artist": "The Pogues",
-          "genres": []
         },
         {
           "name": "Underneath the Tree",
@@ -16654,13 +16721,8 @@
           "genres": []
         },
         {
-          "name": "It's Beginning to Look a Lot like Christmas",
+          "name": "It's Beginning To Look a Lot Like Christmas",
           "artist": "Michael Bublé",
-          "genres": []
-        },
-        {
-          "name": "Santa Tell Me",
-          "artist": "Ariana Grande",
           "genres": []
         },
         {
@@ -16669,6 +16731,11 @@
           "genres": [
             "Pop"
           ]
+        },
+        {
+          "name": "Santa Tell Me",
+          "artist": "Ariana Grande",
+          "genres": []
         },
         {
           "name": "It's the Most Wonderful Time of the Year",
@@ -16699,13 +16766,13 @@
           ]
         },
         {
-          "name": "Snowman",
-          "artist": "Sia",
+          "name": "Let It Snow! Let It Snow! Let It Snow!",
+          "artist": "Dean Martin",
           "genres": []
         },
         {
-          "name": "Let It Snow! Let It Snow! Let It Snow!",
-          "artist": "Dean Martin",
+          "name": "Snowman",
+          "artist": "Sia",
           "genres": []
         },
         {
@@ -16716,6 +16783,11 @@
           ]
         },
         {
+          "name": "Rockin' Around the Christmas Tree (Single Version)",
+          "artist": "Brenda Lee",
+          "genres": []
+        },
+        {
           "name": "Mistletoe",
           "artist": "Justin Bieber",
           "genres": [
@@ -16724,20 +16796,8 @@
           ]
         },
         {
-          "name": "Rockin' Around the Christmas Tree (Single Version)",
-          "artist": "Brenda Lee",
-          "genres": []
-        },
-        {
           "name": "Sleigh Ride",
           "artist": "The Ronettes",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Babydoll",
-          "artist": "Jamie Miller",
           "genres": [
             "Pop"
           ]
@@ -16755,16 +16815,16 @@
           ]
         },
         {
+          "name": "Feliz Navidad",
+          "artist": "José Feliciano",
+          "genres": []
+        },
+        {
           "name": "Wonderful Christmastime (Edited Version)",
           "artist": "Paul McCartney",
           "genres": [
             "Rock"
           ]
-        },
-        {
-          "name": "Feliz Navidad",
-          "artist": "José Feliciano",
-          "genres": []
         },
         {
           "name": "I Wish It Could Be Christmas Everyday (2006 Remastered Version)",
@@ -16779,21 +16839,8 @@
           "genres": []
         },
         {
-          "name": "Christmas Lights",
-          "artist": "Coldplay",
-          "genres": [
-            "Rock",
-            "Alternative"
-          ]
-        },
-        {
           "name": "Santa Claus Is Coming To Town",
           "artist": "Jackson 5",
-          "genres": []
-        },
-        {
-          "name": "Christmas (Baby Please Come Home)",
-          "artist": "Mariah Carey",
           "genres": []
         },
         {
@@ -16804,8 +16851,23 @@
           ]
         },
         {
-          "name": "It's Beginning to Look a Lot Like Christmas (with Mitchell Ayres and His Orchestra)",
-          "artist": "Perry Como & The Fontane Sisters",
+          "name": "Christmas Lights",
+          "artist": "Coldplay",
+          "genres": [
+            "Rock",
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Babydoll",
+          "artist": "Jamie Miller",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Mariah Carey",
           "genres": []
         },
         {
@@ -16814,18 +16876,9 @@
           "genres": []
         },
         {
-          "name": "take me home (4 christmas)",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
-          "genres": [
-            "Pop"
-          ]
+          "name": "It's Beginning to Look a Lot Like Christmas (with Mitchell Ayres and His Orchestra)",
+          "artist": "Perry Como & The Fontane Sisters",
+          "genres": []
         },
         {
           "name": "What Christmas Means To Me",
@@ -16841,6 +16894,13 @@
           "name": "Santa, Can't You Hear Me",
           "artist": "Kelly Clarkson & Ariana Grande",
           "genres": []
+        },
+        {
+          "name": "take me home (4 christmas)",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
         },
         {
           "name": "2000 Miles",
@@ -16859,33 +16919,6 @@
           ]
         },
         {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
-          "genres": [
-            "Alternative",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Man I Need",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "All Alone on Christmas",
-          "artist": "Darlene Love",
-          "genres": []
-        },
-        {
-          "name": "Rein Me In",
-          "artist": "Sam Fender & Olivia Dean",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
           "name": "Santa Claus Is Comin' to Town (Live at C.W. Post College, Greenvale, NY - December 1975)",
           "artist": "Bruce Springsteen",
           "genres": [
@@ -16898,12 +16931,19 @@
           "genres": []
         },
         {
-          "name": "Lonely This Christmas",
-          "artist": "Mud",
-          "genres": [
-            "Pop",
-            "Rock"
-          ]
+          "name": "All Alone on Christmas",
+          "artist": "Darlene Love",
+          "genres": []
+        },
+        {
+          "name": "The Christmas Song (Merry Christmas to You)",
+          "artist": "Nat \"King\" Cole",
+          "genres": []
+        },
+        {
+          "name": "Deck the Hall",
+          "artist": "Nat \"King\" Cole",
+          "genres": []
         },
         {
           "name": "Happy Xmas (War Is Over) [The Ultimate Mix]",
@@ -16913,27 +16953,157 @@
           ]
         },
         {
-          "name": "My Body Isn't Ready",
-          "artist": "sombr",
+          "name": "Lonely This Christmas",
+          "artist": "Mud",
+          "genres": [
+            "Pop",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Housewife",
-          "artist": "Tate McRae",
+          "name": "Santa Baby (Remastered 2001)",
+          "artist": "Eartha Kitt",
+          "genres": [
+            "Jazz",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Run Rudolph Run",
+          "artist": "Chuck Berry",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Christmas Wrapping (Single Edit)",
+          "artist": "The Waitresses",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Deck the Hall",
-          "artist": "Nat \"King\" Cole",
+          "name": "Winter Wonderland (Remastered 2006)",
+          "artist": "Bing Crosby",
           "genres": []
         },
         {
-          "name": "Great Expectation",
-          "artist": "SIENNA SPIRO",
+          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+          "artist": "Gwen Stefani",
+          "genres": []
+        },
+        {
+          "name": "Christmas Time (Don't Let the Bells End)",
+          "artist": "The Darkness",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "I Believe in Father Christmas",
+          "artist": "Greg Lake",
+          "genres": []
+        },
+        {
+          "name": "White Christmas",
+          "artist": "Bing Crosby",
+          "genres": []
+        },
+        {
+          "name": "Somewhere Only We Know",
+          "artist": "Lily Allen",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Blue Christmas",
+          "artist": "Elvis Presley",
+          "genres": []
+        },
+        {
+          "name": "I Saw Mommy Kissing Santa Claus",
+          "artist": "Jackson 5",
+          "genres": []
+        },
+        {
+          "name": "A Spaceman Came Travelling",
+          "artist": "Chris de Burgh",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Here Comes Santa Claus (Right Down Santa Claus Lane) [1947 Version]",
+          "artist": "Gene Autry",
+          "genres": []
+        },
+        {
+          "name": "Flower In A Hurricane",
+          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "genres": [
+            "Alternative",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Cozy Little Christmas",
+          "artist": "Katy Perry",
+          "genres": []
+        },
+        {
+          "name": "Santa Baby",
+          "artist": "Laufey",
+          "genres": [
+            "Jazz"
+          ]
+        },
+        {
+          "name": "Jingle Bells",
+          "artist": "Frank Sinatra",
+          "genres": []
+        },
+        {
+          "name": "Rein Me In",
+          "artist": "Sam Fender & Olivia Dean",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Man I Need",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Little Saint Nick",
+          "artist": "The Beach Boys",
+          "genres": []
+        },
+        {
+          "name": "Peace On Earth / The Little Drummer Boy",
+          "artist": "Bing Crosby, David Bowie & London Symphony Orchestra",
+          "genres": []
+        },
+        {
+          "name": "Frosty the Snowman",
+          "artist": "The Ronettes",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Mistletoe & Wine",
+          "artist": "Cliff Richard",
           "genres": [
             "Pop"
           ]
@@ -16947,56 +17117,58 @@
           ]
         },
         {
-          "name": "The Christmas Song (Merry Christmas to You)",
-          "artist": "Nat \"King\" Cole",
-          "genres": []
-        },
-        {
-          "name": "Run Rudolph Run",
-          "artist": "Chuck Berry",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Santa Baby (Remastered 2001)",
-          "artist": "Eartha Kitt",
-          "genres": [
-            "Jazz",
-            "Rock"
-          ]
-        },
-        {
-          "name": "Christmas Wrapping (Single Edit)",
-          "artist": "The Waitresses",
+          "name": "Housewife",
+          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-          "artist": "Gwen Stefani",
+          "name": "Great Expectation",
+          "artist": "SIENNA SPIRO",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "My Body Isn't Ready",
+          "artist": "sombr",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Like It's Christmas",
+          "artist": "Jonas Brothers",
           "genres": []
         },
         {
-          "name": "Choosin' Texas",
-          "artist": "Ella Langley",
+          "name": "8 Days of Christmas",
+          "artist": "Destiny's Child",
           "genres": [
-            "Country"
+            "R&B/Soul"
           ]
         },
         {
-          "name": "Somewhere Only We Know",
-          "artist": "Lily Allen",
-          "genres": [
-            "Rock"
-          ]
+          "name": "Santa Claus Is Coming To Town",
+          "artist": "Michael Bublé",
+          "genres": []
         },
         {
-          "name": "Christmas Time (Don't Let the Bells End)",
-          "artist": "The Darkness",
+          "name": "When a Child Is Born",
+          "artist": "Johnny Mathis",
+          "genres": []
+        },
+        {
+          "name": "Happy Xmas (War Is Over) [feat. The Harlem Community Choir] [Alternate Mix]",
+          "artist": "John Lennon & Yoko Ono",
+          "genres": []
+        },
+        {
+          "name": "XMAS",
+          "artist": "Kylie Minogue",
           "genres": [
-            "Rock"
+            "Pop"
           ]
         },
         {
@@ -17005,120 +17177,6 @@
           "genres": [
             "Alternative"
           ]
-        },
-        {
-          "name": "I Believe in Father Christmas (Without Orchestra)",
-          "artist": "Emerson, Lake & Palmer",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Winter Wonderland (Remastered 2006)",
-          "artist": "Bing Crosby",
-          "genres": []
-        },
-        {
-          "name": "A Spaceman Came Travelling",
-          "artist": "Chris de Burgh",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Music All Over Her Body",
-          "artist": "Finn Askew",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "White Christmas",
-          "artist": "Bing Crosby",
-          "genres": []
-        },
-        {
-          "name": "Blue Christmas",
-          "artist": "Elvis Presley",
-          "genres": []
-        },
-        {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Cozy Little Christmas",
-          "artist": "Katy Perry",
-          "genres": []
-        },
-        {
-          "name": "the cure",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "I Saw Mommy Kissing Santa Claus",
-          "artist": "Jackson 5",
-          "genres": []
-        },
-        {
-          "name": "Here Comes Santa Claus (Right Down Santa Claus Lane) [1947 Version]",
-          "artist": "Gene Autry",
-          "genres": []
-        },
-        {
-          "name": "Little Saint Nick",
-          "artist": "The Beach Boys",
-          "genres": []
-        },
-        {
-          "name": "Santa Baby",
-          "artist": "Laufey",
-          "genres": [
-            "Jazz"
-          ]
-        },
-        {
-          "name": "Peace On Earth / The Little Drummer Boy",
-          "artist": "Bing Crosby, David Bowie & London Symphony Orchestra",
-          "genres": []
-        },
-        {
-          "name": "Jingle Bells",
-          "artist": "Frank Sinatra",
-          "genres": []
-        },
-        {
-          "name": "Mistletoe & Wine",
-          "artist": "Cliff Richard",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Frosty the Snowman",
-          "artist": "The Ronettes",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
-          "genres": [
-            "Country",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Like It's Christmas",
-          "artist": "Jonas Brothers",
-          "genres": []
         },
         {
           "name": "Hallelujah",
@@ -17130,17 +17188,10 @@
           ]
         },
         {
-          "name": "XMAS",
-          "artist": "Kylie Minogue",
+          "name": "Choosin' Texas",
+          "artist": "Ella Langley",
           "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Ordinary",
-          "artist": "Alex Warren",
-          "genres": [
-            "Pop"
+            "Country"
           ]
         },
         {
@@ -17149,32 +17200,15 @@
           "genres": []
         },
         {
-          "name": "Run Away With Me",
-          "artist": "Carly Rae Jepsen",
+          "name": "Music All Over Her Body",
+          "artist": "Finn Askew",
           "genres": [
-            "Pop"
+            "Alternative"
           ]
         },
         {
-          "name": "When a Child Is Born",
-          "artist": "Johnny Mathis",
-          "genres": []
-        },
-        {
-          "name": "Santa Claus Is Coming To Town",
-          "artist": "Michael Bublé",
-          "genres": []
-        },
-        {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Happy Xmas (War Is Over) [feat. The Harlem Community Choir] [Alternate Mix]",
-          "artist": "John Lennon & Yoko Ono",
+          "name": "buy me presents",
+          "artist": "Sabrina Carpenter",
           "genres": []
         },
         {
@@ -17185,23 +17219,9 @@
           ]
         },
         {
-          "name": "buy me presents",
-          "artist": "Sabrina Carpenter",
+          "name": "Rockin' Around The Christmas Tree (feat. Grace VanderWaal)",
+          "artist": "Ingrid Michaelson",
           "genres": []
-        },
-        {
-          "name": "8 Days of Christmas",
-          "artist": "Destiny's Child",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Raindance",
-          "artist": "Dave & Tems",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
         },
         {
           "name": "A Nonsense Christmas",
@@ -17209,15 +17229,51 @@
           "genres": []
         },
         {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
+          "name": "Happy Xmas (War Is Over)",
+          "artist": "Céline Dion",
+          "genres": []
+        },
+        {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Rockin' Around the Christmas Tree (Single)",
+          "artist": "Brenda Lee",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Rockin' Around The Christmas Tree (feat. Grace VanderWaal)",
-          "artist": "Ingrid Michaelson",
+          "name": "Happy Holiday / The Holiday Season",
+          "artist": "Andy Williams",
+          "genres": []
+        },
+        {
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "1 Wish",
+          "artist": "Ava Max",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Frosty The Snowman",
+          "artist": "Jackson 5",
           "genres": []
         },
         {
@@ -17228,23 +17284,21 @@
           ]
         },
         {
-          "name": "The End Of The World (From “Avengers: Doomsday”)",
-          "artist": "SIENNA SPIRO",
+          "name": "Rudolph the Red-Nosed Reindeer",
+          "artist": "The Crystals",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Homewrecker",
-          "artist": "sombr",
-          "genres": [
-            "Pop"
-          ]
+          "name": "Jingle Bells (feat. The Puppini Sisters)",
+          "artist": "Michael Bublé",
+          "genres": []
         }
       ]
     },
     "ca": {
-      "cached_at": "2026-12-23T19:38:21.528826Z",
+      "cached_at": "2026-12-24T19:34:48.306333Z",
       "songs": [
         {
           "name": "All I Want for Christmas Is You",
@@ -17254,7 +17308,7 @@
           ]
         },
         {
-          "name": "It's Beginning to Look a Lot like Christmas",
+          "name": "It's Beginning To Look a Lot Like Christmas",
           "artist": "Michael Bublé",
           "genres": [
             "Holiday"
@@ -17314,17 +17368,17 @@
           ]
         },
         {
-          "name": "Holly Jolly Christmas",
-          "artist": "Michael Bublé",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
           "name": "Step into Christmas",
           "artist": "Elton John",
           "genres": [
             "Pop"
+          ]
+        },
+        {
+          "name": "Holly Jolly Christmas",
+          "artist": "Michael Bublé",
+          "genres": [
+            "Holiday"
           ]
         },
         {
@@ -17366,15 +17420,15 @@
           ]
         },
         {
-          "name": "Santa Claus Is Comin' to Town",
-          "artist": "Frank Sinatra",
+          "name": "Fairytale of New York (feat. Kirsty MacColl)",
+          "artist": "The Pogues",
           "genres": [
             "Holiday"
           ]
         },
         {
-          "name": "Fairytale of New York (feat. Kirsty MacColl)",
-          "artist": "The Pogues",
+          "name": "Santa Claus Is Comin' to Town",
+          "artist": "Frank Sinatra",
           "genres": [
             "Holiday"
           ]
@@ -17401,22 +17455,8 @@
           ]
         },
         {
-          "name": "Choosin' Texas",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
           "name": "Let It Snow! Let It Snow! Let It Snow!",
           "artist": "Dean Martin",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Mistletoe",
-          "artist": "Justin Bieber",
           "genres": [
             "Holiday"
           ]
@@ -17429,16 +17469,8 @@
           ]
         },
         {
-          "name": "Merry Christmas",
-          "artist": "Ed Sheeran & Elton John",
-          "genres": [
-            "Holiday",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Please Come Home for Christmas",
-          "artist": "Eagles",
+          "name": "Mistletoe",
+          "artist": "Justin Bieber",
           "genres": [
             "Holiday"
           ]
@@ -17451,12 +17483,27 @@
           ]
         },
         {
+          "name": "Merry Christmas",
+          "artist": "Ed Sheeran & Elton John",
+          "genres": [
+            "Holiday",
+            "Pop"
+          ]
+        },
+        {
           "name": "A Holly Jolly Christmas (Single Version)",
           "artist": "Burl Ives",
           "genres": [
             "Holiday",
             "Soundtrack",
             "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "Please Come Home for Christmas",
+          "artist": "Eagles",
+          "genres": [
+            "Holiday"
           ]
         },
         {
@@ -17478,31 +17525,10 @@
           ]
         },
         {
-          "name": "Housewife",
-          "artist": "Tate McRae",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Christmas Tree Farm",
-          "artist": "Taylor Swift",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "What Christmas Means To Me",
           "artist": "Stevie Wonder",
           "genres": [
             "Holiday"
-          ]
-        },
-        {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
           ]
         },
         {
@@ -17513,6 +17539,13 @@
           ]
         },
         {
+          "name": "Christmas Tree Farm",
+          "artist": "Taylor Swift",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "I Saw Mommy Kissing Santa Claus",
           "artist": "Jackson 5",
           "genres": [
@@ -17520,11 +17553,10 @@
           ]
         },
         {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "name": "Choosin' Texas",
+          "artist": "Ella Langley",
           "genres": [
-            "Alternative",
-            "Pop"
+            "Country"
           ]
         },
         {
@@ -17535,13 +17567,6 @@
             "Alternative",
             "Pop",
             "Rock"
-          ]
-        },
-        {
-          "name": "Janice STFU",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         },
         {
@@ -17559,6 +17584,13 @@
           ]
         },
         {
+          "name": "Happy Xmas (War Is Over) [The Ultimate Mix]",
+          "artist": "John Lennon & Yoko Ono",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
           "name": "O Holy Night",
           "artist": "Céline Dion",
           "genres": [
@@ -17567,29 +17599,15 @@
           ]
         },
         {
-          "name": "Happy Xmas (War Is Over) [The Ultimate Mix]",
-          "artist": "John Lennon & Yoko Ono",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
-          "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Have Yourself a Merry Little Christmas",
-          "artist": "Frank Sinatra",
+          "name": "Deck the Hall",
+          "artist": "Nat \"King\" Cole",
           "genres": [
             "Holiday"
           ]
         },
         {
-          "name": "Deck the Hall",
-          "artist": "Nat \"King\" Cole",
+          "name": "Have Yourself a Merry Little Christmas",
+          "artist": "Frank Sinatra",
           "genres": [
             "Holiday"
           ]
@@ -17602,13 +17620,6 @@
           ]
         },
         {
-          "name": "White Noise 3 Hour Long",
-          "artist": "White Noise Therapy",
-          "genres": [
-            "Electronic"
-          ]
-        },
-        {
           "name": "Do You Hear What I Hear?",
           "artist": "Whitney Houston",
           "genres": [
@@ -17617,15 +17628,15 @@
           ]
         },
         {
-          "name": "God Rest Ye Merry Gentlemen",
-          "artist": "Pentatonix",
+          "name": "Housewife",
+          "artist": "Tate McRae",
           "genres": [
-            "Holiday"
+            "Pop"
           ]
         },
         {
-          "name": "Someday At Christmas",
-          "artist": "Stevie Wonder",
+          "name": "Mistletoe and Holly",
+          "artist": "Frank Sinatra",
           "genres": [
             "Holiday"
           ]
@@ -17638,15 +17649,22 @@
           ]
         },
         {
-          "name": "Been By Now",
-          "artist": "Morgan Wallen",
+          "name": "Someday At Christmas",
+          "artist": "Stevie Wonder",
           "genres": [
-            "Country"
+            "Holiday"
           ]
         },
         {
-          "name": "Last Thing You Need",
-          "artist": "Morgan Wallen",
+          "name": "God Rest Ye Merry Gentlemen",
+          "artist": "Pentatonix",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Lies (feat. Lana Del Rey)",
+          "artist": "Zach Bryan & Lana Del Rey",
           "genres": [
             "Country"
           ]
@@ -17659,19 +17677,26 @@
           ]
         },
         {
-          "name": "Kingdom of Fear",
-          "artist": "Cameron Whitcomb",
-          "genres": [
-            "Country",
-            "Alternative"
-          ]
-        },
-        {
           "name": "Song for a Winter's Night",
           "artist": "Sarah McLachlan",
           "genres": [
             "Holiday",
             "Rock"
+          ]
+        },
+        {
+          "name": "Flower In A Hurricane",
+          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "genres": [
+            "Alternative",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Janice STFU",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
           ]
         },
         {
@@ -17682,35 +17707,9 @@
           ]
         },
         {
-          "name": "Mistletoe and Holly",
-          "artist": "Frank Sinatra",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Luxury",
-          "artist": "Cheema Y & Gur Sidhu",
-          "genres": []
-        },
-        {
           "name": "The Christmas Song (Alternate Take)",
           "artist": "Nat \"King\" Cole",
           "genres": []
-        },
-        {
-          "name": "the cure",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Broken Window Serenade",
-          "artist": "Whiskey Myers",
-          "genres": [
-            "Country"
-          ]
         },
         {
           "name": "DJ Play A Christmas Song",
@@ -17721,24 +17720,10 @@
           ]
         },
         {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "This Christmas",
           "artist": "Donny Hathaway",
           "genres": [
             "Holiday"
-          ]
-        },
-        {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
-          "genres": [
-            "Pop"
           ]
         },
         {
@@ -17763,17 +17748,17 @@
           ]
         },
         {
+          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
+          "artist": "Don Toliver",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
           "name": "Christmas Time Is Here (Vocal Version)",
           "artist": "Vince Guaraldi Trio",
           "genres": [
             "Holiday"
-          ]
-        },
-        {
-          "name": "My Body Isn't Ready",
-          "artist": "sombr",
-          "genres": [
-            "Pop"
           ]
         },
         {
@@ -17784,60 +17769,10 @@
           ]
         },
         {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
+          "name": "White Noise 3 Hour Long",
+          "artist": "White Noise Therapy",
           "genres": [
-            "Country",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Headlines",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Hallelujah",
-          "artist": "Pentatonix",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "deja vu",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Have Yourself A Merry Little Christmas",
-          "artist": "Judy Garland",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "I'll Be Home For Christmas",
-          "artist": "Michael Bublé",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Something in the Orange",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Country"
+            "Electronic"
           ]
         },
         {
@@ -17848,24 +17783,17 @@
           ]
         },
         {
-          "name": "Like It's Christmas",
-          "artist": "Jonas Brothers",
-          "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Man I Need",
-          "artist": "Olivia Dean",
+          "name": "Have Yourself A Merry Little Christmas",
+          "artist": "Judy Garland",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Willing and Able",
-          "artist": "Noah Kahan",
+          "name": "Been By Now",
+          "artist": "Morgan Wallen",
           "genres": [
-            "Alternative"
+            "Country"
           ]
         },
         {
@@ -17884,24 +17812,39 @@
           ]
         },
         {
-          "name": "Be Her",
-          "artist": "Ella Langley",
+          "name": "Last Thing You Need",
+          "artist": "Morgan Wallen",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "I Had Some Help (feat. Morgan Wallen)",
-          "artist": "Post Malone",
+          "name": "I'll Be Home For Christmas",
+          "artist": "Michael Bublé",
           "genres": [
-            "Country"
+            "Holiday"
           ]
         },
         {
-          "name": "Ordinary",
-          "artist": "Alex Warren",
+          "name": "Like It's Christmas",
+          "artist": "Jonas Brothers",
           "genres": [
-            "Pop"
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Hallelujah",
+          "artist": "Pentatonix",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Kingdom of Fear",
+          "artist": "Cameron Whitcomb",
+          "genres": [
+            "Country",
+            "Alternative"
           ]
         },
         {
@@ -17913,10 +17856,10 @@
           ]
         },
         {
-          "name": "The Great Divide",
-          "artist": "Noah Kahan",
+          "name": "The Christmas Song (Merry Christmas to You)",
+          "artist": "Nat \"King\" Cole",
           "genres": [
-            "Alternative"
+            "Holiday"
           ]
         },
         {
@@ -17927,31 +17870,22 @@
           ]
         },
         {
-          "name": "Orbiter",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
+          "name": "Luxury",
+          "artist": "Cheema Y & Gur Sidhu",
+          "genres": []
         },
         {
-          "name": "What I Want",
-          "artist": "Morgan Wallen & Tate McRae",
+          "name": "Broken Window Serenade",
+          "artist": "Whiskey Myers",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "The Christmas Song (Merry Christmas to You)",
-          "artist": "Nat \"King\" Cole",
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
           "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "Last Night",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
+            "Pop"
           ]
         },
         {
@@ -17962,8 +17896,134 @@
           ]
         },
         {
-          "name": "Nicole Kidman",
-          "artist": "ADÉLA",
+          "name": "What Christmas Means to Me (feat. Stevie Wonder)",
+          "artist": "John Legend",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "My Favorite Things",
+          "artist": "Kelly Clarkson",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Silent Night",
+          "artist": "Pentatonix",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "My Body Isn't Ready",
+          "artist": "sombr",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Boston",
+          "artist": "STELLA LEFTY",
+          "genres": [
+            "Country",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "You're A Mean One, Mr. Grinch",
+          "artist": "Tyler, The Creator",
+          "genres": [
+            "Holiday",
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Have Yourself a Merry Little Christmas",
+          "artist": "Michael Bublé",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Merry Christmas, Happy Holidays",
+          "artist": "*NSYNC",
+          "genres": [
+            "Holiday",
+            "R&B/Soul",
+            "Pop",
+            "Dance"
+          ]
+        },
+        {
+          "name": "deja vu",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Headlines",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Grandma Got Run Over By a Reindeer",
+          "artist": "Elmo & Patsy",
+          "genres": [
+            "Holiday",
+            "Country"
+          ]
+        },
+        {
+          "name": "The First Noel",
+          "artist": "Gabby Barrett",
+          "genres": [
+            "Holiday",
+            "Country"
+          ]
+        },
+        {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Michael Bublé",
+          "genres": [
+            "Holiday"
+          ]
+        },
+        {
+          "name": "Be Her",
+          "artist": "Ella Langley",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Man I Need",
+          "artist": "Olivia Dean",
           "genres": [
             "Pop"
           ]
@@ -17971,7 +18031,7 @@
       ]
     },
     "au": {
-      "cached_at": "2026-12-23T19:38:22.612706Z",
+      "cached_at": "2026-12-24T19:34:49.100233Z",
       "songs": [
         {
           "name": "All I Want for Christmas Is You",
@@ -17984,13 +18044,13 @@
           "genres": []
         },
         {
-          "name": "It's Beginning to Look a Lot like Christmas",
-          "artist": "Michael Bublé",
+          "name": "Underneath the Tree",
+          "artist": "Kelly Clarkson",
           "genres": []
         },
         {
-          "name": "Underneath the Tree",
-          "artist": "Kelly Clarkson",
+          "name": "It's Beginning To Look a Lot Like Christmas",
+          "artist": "Michael Bublé",
           "genres": []
         },
         {
@@ -18002,11 +18062,9 @@
           ]
         },
         {
-          "name": "Choosin' Texas",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
+          "name": "Let It Snow! Let It Snow! Let It Snow!",
+          "artist": "Dean Martin",
+          "genres": []
         },
         {
           "name": "Sleigh Ride",
@@ -18016,52 +18074,8 @@
           ]
         },
         {
-          "name": "Let It Snow! Let It Snow! Let It Snow!",
-          "artist": "Dean Martin",
-          "genres": []
-        },
-        {
-          "name": "How To Make Gravy",
-          "artist": "Paul Kelly",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Man I Need",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Mistletoe",
-          "artist": "Justin Bieber",
-          "genres": [
-            "Pop",
-            "Rock"
-          ]
-        },
-        {
-          "name": "Santa Tell Me",
-          "artist": "Ariana Grande",
-          "genres": []
-        },
-        {
           "name": "Step into Christmas",
           "artist": "Elton John",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Rudolph the Red-Nosed Reindeer",
-          "artist": "Gene Autry",
-          "genres": []
-        },
-        {
-          "name": "Housewife",
-          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
@@ -18074,20 +18088,43 @@
           ]
         },
         {
-          "name": "The Christmas Song (Merry Christmas to You)",
-          "artist": "Nat \"King\" Cole",
-          "genres": []
+          "name": "Mistletoe",
+          "artist": "Justin Bieber",
+          "genres": [
+            "Pop",
+            "Rock"
+          ]
         },
         {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
+          "name": "How To Make Gravy",
+          "artist": "Paul Kelly",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Snowman",
-          "artist": "Sia",
+          "name": "Santa Tell Me",
+          "artist": "Ariana Grande",
+          "genres": []
+        },
+        {
+          "name": "It's the Most Wonderful Time of the Year",
+          "artist": "Andy Williams",
+          "genres": []
+        },
+        {
+          "name": "The Christmas Song (Merry Christmas to You)",
+          "artist": "Nat \"King\" Cole",
+          "genres": []
+        },
+        {
+          "name": "Rudolph the Red-Nosed Reindeer",
+          "artist": "Gene Autry",
+          "genres": []
+        },
+        {
+          "name": "Silent Night",
+          "artist": "Delta Goodrem & Gurrumul",
           "genres": []
         },
         {
@@ -18096,18 +18133,24 @@
           "genres": []
         },
         {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
-          "genres": [
-            "Country",
-            "Pop"
-          ]
+          "name": "Here Comes Santa Claus (Down Santa Claus Lane)",
+          "artist": "Doris Day",
+          "genres": []
         },
         {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "name": "Please Come Home for Christmas",
+          "artist": "Eagles",
+          "genres": []
+        },
+        {
+          "name": "Santa's Coming For Us",
+          "artist": "Sia",
+          "genres": []
+        },
+        {
+          "name": "Merry Christmas",
+          "artist": "Ed Sheeran & Elton John",
           "genres": [
-            "Alternative",
             "Pop"
           ]
         },
@@ -18120,59 +18163,9 @@
           ]
         },
         {
-          "name": "Rein Me In",
-          "artist": "Sam Fender & Olivia Dean",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Babydoll",
-          "artist": "Jamie Miller",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "It's the Most Wonderful Time of the Year",
-          "artist": "Andy Williams",
-          "genres": []
-        },
-        {
-          "name": "Here Comes Santa Claus (Down Santa Claus Lane)",
-          "artist": "Doris Day",
-          "genres": []
-        },
-        {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Santa's Coming For Us",
+          "name": "Snowman",
           "artist": "Sia",
           "genres": []
-        },
-        {
-          "name": "Silent Night",
-          "artist": "Delta Goodrem & Gurrumul",
-          "genres": []
-        },
-        {
-          "name": "Merry Christmas",
-          "artist": "Ed Sheeran & Elton John",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Ordinary",
-          "artist": "Alex Warren",
-          "genres": [
-            "Pop"
-          ]
         },
         {
           "name": "Do They Know It's Christmas? (Original 1984 Version)",
@@ -18184,34 +18177,8 @@
           ]
         },
         {
-          "name": "So Easy (To Fall In Love)",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Please Come Home for Christmas",
-          "artist": "Eagles",
-          "genres": []
-        },
-        {
-          "name": "the cure",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "Santa Baby",
           "artist": "Kylie Minogue",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Christmas Tree Farm",
-          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -18222,15 +18189,27 @@
           "genres": []
         },
         {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Darlene Love",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "Santa Claus Is Coming To Town",
           "artist": "Jackson 5",
           "genres": []
         },
         {
-          "name": "take me home (4 christmas)",
-          "artist": "Olivia Rodrigo",
+          "name": "Winter Wonderland",
+          "artist": "John Farnham & Olivia Newton-John",
+          "genres": []
+        },
+        {
+          "name": "A Holly Jolly Christmas (Single Version)",
+          "artist": "Burl Ives",
           "genres": [
-            "Pop"
+            "Singer/Songwriter"
           ]
         },
         {
@@ -18239,35 +18218,8 @@
           "genres": []
         },
         {
-          "name": "Movin' To The Sun",
-          "artist": "HUGEL, Imael Angel & Ultra Naté",
-          "genres": [
-            "Electronic",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Winter Wonderland",
-          "artist": "John Farnham & Olivia Newton-John",
-          "genres": []
-        },
-        {
-          "name": "American Girls",
-          "artist": "Harry Styles",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Christmas (Baby Please Come Home)",
-          "artist": "Darlene Love",
+          "name": "Christmas Tree Farm",
+          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -18278,46 +18230,16 @@
           "genres": []
         },
         {
-          "name": "Nicole Kidman",
-          "artist": "ADÉLA",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "A Bar Song (Tipsy)",
-          "artist": "Shaboozey",
+          "name": "Choosin' Texas",
+          "artist": "Ella Langley",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Holly Jolly Christmas",
-          "artist": "Michael Bublé",
+          "name": "Santa, Can't You Hear Me",
+          "artist": "Kelly Clarkson & Ariana Grande",
           "genres": []
-        },
-        {
-          "name": "Beautiful Things",
-          "artist": "Benson Boone",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "12 to 12",
-          "artist": "sombr",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Iris",
-          "artist": "The Goo Goo Dolls",
-          "genres": [
-            "Rock",
-            "Pop",
-            "Alternative"
-          ]
         },
         {
           "name": "Cozy Little Christmas",
@@ -18325,8 +18247,13 @@
           "genres": []
         },
         {
-          "name": "Patient Zero",
-          "artist": "Taylor Swift",
+          "name": "This Christmas",
+          "artist": "Donny Hathaway",
+          "genres": []
+        },
+        {
+          "name": "take me home (4 christmas)",
+          "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
           ]
@@ -18339,11 +18266,6 @@
           ]
         },
         {
-          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-          "artist": "Gwen Stefani",
-          "genres": []
-        },
-        {
           "name": "Wonderful Christmastime (Edited Version)",
           "artist": "Paul McCartney",
           "genres": [
@@ -18351,106 +18273,13 @@
           ]
         },
         {
-          "name": "Shape of You",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "WHERE IS MY HUSBAND!",
-          "artist": "RAYE",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Santa, Can't You Hear Me",
-          "artist": "Kelly Clarkson & Ariana Grande",
+          "name": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+          "artist": "Gwen Stefani",
           "genres": []
         },
         {
-          "name": "A Holly Jolly Christmas (Single Version)",
-          "artist": "Burl Ives",
-          "genres": [
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "The Fate of Ophelia",
-          "artist": "Taylor Swift",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "This Christmas",
-          "artist": "Donny Hathaway",
-          "genres": []
-        },
-        {
-          "name": "Fast Car",
-          "artist": "Luke Combs",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "I Had Some Help (feat. Morgan Wallen)",
-          "artist": "Post Malone",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Perfect",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "Lush Life",
-          "artist": "Zara Larsson",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "8 Days of Christmas",
-          "artist": "Destiny's Child",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Lose Control",
-          "artist": "Teddy Swims",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Dreams",
-          "artist": "Fleetwood Mac",
-          "genres": [
-            "Rock",
-            "Blues",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Nice To Each Other",
+          "name": "Man I Need",
           "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Great Expectation",
-          "artist": "SIENNA SPIRO",
           "genres": [
             "Pop"
           ]
@@ -18468,30 +18297,9 @@
           ]
         },
         {
-          "name": "New Rules",
-          "artist": "Dua Lipa",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Fairytale of New York (feat. Kirsty MacColl)",
-          "artist": "The Pogues",
+          "name": "Holly Jolly Christmas",
+          "artist": "Michael Bublé",
           "genres": []
-        },
-        {
-          "name": "Homewrecker",
-          "artist": "sombr",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Sign of the Times",
-          "artist": "Harry Styles",
-          "genres": [
-            "Pop"
-          ]
         },
         {
           "name": "Blue Christmas",
@@ -18501,39 +18309,21 @@
           ]
         },
         {
+          "name": "8 Days of Christmas",
+          "artist": "Destiny's Child",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
           "name": "Baby, It's Cold Outside (feat. Kelly Clarkson)",
           "artist": "John Legend",
           "genres": []
         },
         {
-          "name": "Coming Up Roses",
-          "artist": "Harry Styles",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Riptide",
-          "artist": "Vance Joy",
-          "genres": [
-            "Singer/Songwriter",
-            "Rock"
-          ]
-        },
-        {
-          "name": "Golden",
-          "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
-          "genres": [
-            "K-Pop",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
-          ]
+          "name": "Deck the Hall",
+          "artist": "Nat \"King\" Cole",
+          "genres": []
         },
         {
           "name": "Hallelujah",
@@ -18541,28 +18331,9 @@
           "genres": []
         },
         {
-          "name": "Wonderwall (Remastered)",
-          "artist": "Oasis",
-          "genres": [
-            "Alternative",
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "drop dead",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Castle on the Hill",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
+          "name": "Fairytale of New York (feat. Kirsty MacColl)",
+          "artist": "The Pogues",
+          "genres": []
         },
         {
           "name": "Have Yourself A Merry Little Christmas",
@@ -18572,30 +18343,8 @@
           ]
         },
         {
-          "name": "Midnight Sun",
-          "artist": "Zara Larsson",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "That’s So True",
-          "artist": "Gracie Abrams",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Billie Jean",
-          "artist": "Michael Jackson",
-          "genres": [
-            "Pop",
-            "Rock"
-          ]
-        },
-        {
-          "name": "As It Was",
-          "artist": "Harry Styles",
+          "name": "Housewife",
+          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
@@ -18606,22 +18355,9 @@
           "genres": []
         },
         {
-          "name": "Beauty and a Beat (feat. Nicki Minaj)",
-          "artist": "Justin Bieber",
-          "genres": [
-            "Pop",
-            "Rock",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Thunderstruck",
-          "artist": "AC/DC",
-          "genres": [
-            "Rock",
-            "Metal",
-            "Worldwide"
-          ]
+          "name": "All I Want For Christmas Is You",
+          "artist": "Kelly Clarkson",
+          "genres": []
         },
         {
           "name": "Santa Claus Is Coming To Town",
@@ -18629,12 +18365,263 @@
           "genres": []
         },
         {
-          "name": "Dracula (with JENNIE)",
-          "artist": "Tame Impala",
+          "name": "Boston",
+          "artist": "STELLA LEFTY",
+          "genres": [
+            "Country",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Jingle Bells",
+          "artist": "Frank Sinatra",
+          "genres": []
+        },
+        {
+          "name": "Jingle Bells (feat. The Puppini Sisters)",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Flower In A Hurricane",
+          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
           "genres": [
             "Alternative",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Silver Bells (feat. Naturally 7)",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "I Saw Mommy Kissing Santa Claus",
+          "artist": "Jackson 5",
+          "genres": []
+        },
+        {
+          "name": "Little Saint Nick",
+          "artist": "The Beach Boys",
+          "genres": []
+        },
+        {
+          "name": "Babydoll",
+          "artist": "Jamie Miller",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Rein Me In",
+          "artist": "Sam Fender & Olivia Dean",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Have Yourself a Merry Little Christmas",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Someday At Christmas",
+          "artist": "Stevie Wonder",
+          "genres": []
+        },
+        {
+          "name": "Ordinary",
+          "artist": "Alex Warren",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "What Christmas Means to Me (feat. Stevie Wonder)",
+          "artist": "John Legend",
+          "genres": []
+        },
+        {
+          "name": "Oh Santa! (feat. Ariana Grande & Jennifer Hudson)",
+          "artist": "Mariah Carey",
+          "genres": []
+        },
+        {
+          "name": "Winter Wonderland",
+          "artist": "Aretha Franklin",
+          "genres": []
+        },
+        {
+          "name": "White Christmas (Duet With Shania Twain)",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Christmas (Baby Please Come Home)",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "So Easy (To Fall In Love)",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "One More Sleep",
+          "artist": "Leona Lewis",
+          "genres": []
+        },
+        {
+          "name": "All I Want For Christmas Is You",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Mary, Did You Know?",
+          "artist": "Pentatonix",
+          "genres": []
+        },
+        {
+          "name": "1 Wish",
+          "artist": "Ava Max",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Up On The House Top (Ho Ho Ho) [with Carl Cotner and His Orchestra]",
+          "artist": "Gene Autry",
+          "genres": []
+        },
+        {
+          "name": "I'll Be Home For Christmas",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "My Favourite Things",
+          "artist": "Tony Bennett",
+          "genres": []
+        },
+        {
+          "name": "Santa Baby",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Aussie Jingle Bells",
+          "artist": "Greg Champion & Colin Buchanan",
+          "genres": []
+        },
+        {
+          "name": "(There's No Place Like) Home for the Holidays (1954 Version)",
+          "artist": "Perry Como",
+          "genres": []
+        },
+        {
+          "name": "Have Yourself a Merry Little Christmas",
+          "artist": "Sam Smith",
+          "genres": []
+        },
+        {
+          "name": "Movin' To The Sun",
+          "artist": "HUGEL, Imael Angel & Ultra Naté",
+          "genres": [
+            "Electronic",
             "Dance"
           ]
+        },
+        {
+          "name": "Silent Night",
+          "artist": "Michael Bublé",
+          "genres": []
+        },
+        {
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "The Twelve Days of Christmas",
+          "artist": "Perry Como & Mitchell Ayres & His Orchestra",
+          "genres": []
+        },
+        {
+          "name": "A Bar Song (Tipsy)",
+          "artist": "Shaboozey",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "American Girls",
+          "artist": "Harry Styles",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Santa Claus Is Comin' to Town (Live at C.W. Post College, Greenvale, NY - December 1975)",
+          "artist": "Bruce Springsteen",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Nicole Kidman",
+          "artist": "ADÉLA",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Beautiful Things",
+          "artist": "Benson Boone",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Do You Hear What I Hear?",
+          "artist": "Whitney Houston",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Mele Kalikimaka (Merry Christmas)",
+          "artist": "Bing Crosby & The Andrews Sisters",
+          "genres": []
+        },
+        {
+          "name": "Little Drummer Boy",
+          "artist": "for KING & COUNTRY",
+          "genres": []
         }
       ]
     }
