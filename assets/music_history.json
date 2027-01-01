@@ -95,6 +95,7 @@
     "meta:649260241220193",
     "meta:667814435519002",
     "meta:697362335036964",
+    "meta:807478168289430",
     "meta:834385119289748",
     "meta:850591709779927",
     "meta:871578966011870",
@@ -172,6 +173,7 @@
     "text:miss that party reels sound listicle|",
     "text:movin to the sun|hugel",
     "text:movin to the sun|hugel imael angel ultra naté",
+    "text:mr brightside|the killers",
     "text:music all over her body|finn askew",
     "text:naginiya banke|",
     "text:never left|",
@@ -15381,7 +15383,20 @@
         "age_hours": 48.15087532444445,
         "delayed": true
       },
-      "snapshot_72h": null,
+      "snapshot_72h": {
+        "views": 75,
+        "plays": 75,
+        "reach": 61,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "ig_reels_avg_watch_time": 4918,
+        "ig_reels_video_view_total_time": 304919,
+        "fetched_at": "2027-01-01T20:54:33.028723Z",
+        "age_hours": 93.44018992416667,
+        "delayed": true
+      },
       "v2_story": {
         "story_id": "hype/dance_battle_judge/0-0",
         "mood": "hype",
@@ -15450,7 +15465,20 @@
         "age_hours": 26.730197844444444,
         "delayed": false
       },
-      "snapshot_72h": null,
+      "snapshot_72h": {
+        "views": 64,
+        "plays": 64,
+        "reach": 52,
+        "likes": 2,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "ig_reels_avg_watch_time": 11548,
+        "ig_reels_video_view_total_time": 588988,
+        "fetched_at": "2027-01-01T20:54:33.552322Z",
+        "age_hours": 72.01940950472222,
+        "delayed": false
+      },
       "v2_story": {
         "story_id": "hype/human_alarm/0-0",
         "mood": "hype",
@@ -15503,7 +15531,20 @@
       "chart_rank": 7,
       "clip_title": "Music All Over Her Body - Finn Askew - Xuan",
       "external_metadata": null,
-      "snapshot_24h": null,
+      "snapshot_24h": {
+        "views": 38,
+        "plays": 38,
+        "reach": 33,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "ig_reels_avg_watch_time": 4998,
+        "ig_reels_video_view_total_time": 159959,
+        "fetched_at": "2027-01-01T20:54:34.092237Z",
+        "age_hours": 45.22514021777778,
+        "delayed": true
+      },
       "snapshot_72h": null,
       "v2_story": {
         "story_id": "unknown/dad_knows_the_intro/1-0",
@@ -15562,7 +15603,20 @@
       "chart_rank": 6,
       "clip_title": "BbY WOW, Karol G",
       "external_metadata": null,
-      "snapshot_24h": null,
+      "snapshot_24h": {
+        "views": 8,
+        "plays": 8,
+        "reach": 6,
+        "likes": 1,
+        "comments": 1,
+        "shares": 0,
+        "saved": 0,
+        "ig_reels_avg_watch_time": 4563,
+        "ig_reels_video_view_total_time": 22818,
+        "fetched_at": "2027-01-01T20:54:34.715752Z",
+        "age_hours": 24.271813945833333,
+        "delayed": false
+      },
       "snapshot_72h": null,
       "v2_story": {
         "story_id": "unknown/song_stuck_on_loop/1-0",
@@ -15584,6 +15638,57 @@
         "palette": "marine",
         "shot": "phone",
         "lighting": "pulse"
+      }
+    },
+    {
+      "song_id": "807478168289430",
+      "song_key": "meta:807478168289430",
+      "title": "Mr. Brightside",
+      "artist": "The Killers",
+      "duration_s": 11.733,
+      "video_duration_s": 11,
+      "published_at": "2027-01-01T20:57:09.340811Z",
+      "reel_id": "18102449903477977",
+      "selection_mode": "auto",
+      "selected_score": null,
+      "selection_reason": "intl_clip chart=CA#6 clean title clip_s=11.7 mood=unknown",
+      "caption_hook": "PHONE'S DYING!",
+      "song_mood": "unknown",
+      "clip": "v2/bedroom",
+      "first_comment": "drop a song for tomorrow's reel 👇",
+      "meta_rank": null,
+      "audio_type": "original_sound",
+      "audio_source": "intl_chart",
+      "chart_country": "ca",
+      "chart_rank": 6,
+      "clip_title": "Mr.Brightside - The Killers",
+      "external_metadata": null,
+      "snapshot_24h": null,
+      "snapshot_72h": null,
+      "v2_story": {
+        "story_id": "unknown/last_percent/1-1",
+        "mood": "unknown",
+        "premise": "last_percent",
+        "lines": [
+          "phones dying",
+          "make it count",
+          "youre filming me",
+          "got two whole frames"
+        ],
+        "moves": [
+          "idle|double_take",
+          "nod|clutch",
+          "shuffle|film",
+          "freeze|hide"
+        ],
+        "location": "bedroom",
+        "palette": "rose",
+        "shot": "dad",
+        "lighting": "spotlight",
+        "extended_moves": [
+          "nod|sway",
+          "disco|film"
+        ]
       }
     }
   ],
@@ -15791,7 +15896,7 @@
   ],
   "chart_cache": {
     "us": {
-      "cached_at": "2026-12-31T20:35:36.559106Z",
+      "cached_at": "2027-01-01T20:54:34.738013Z",
       "songs": [
         {
           "name": "Choosin' Texas",
@@ -15808,17 +15913,10 @@
           ]
         },
         {
-          "name": "In A Minute",
-          "artist": "Lil Baby",
+          "name": "BbY WOW",
+          "artist": "KAROL G, Judeline & rusowsky",
           "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Been By Now",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
+            "Latin"
           ]
         },
         {
@@ -15829,29 +15927,8 @@
           ]
         },
         {
-          "name": "BbY WOW",
-          "artist": "KAROL G, Judeline & rusowsky",
-          "genres": [
-            "Latin"
-          ]
-        },
-        {
-          "name": "Last Thing You Need",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "WAIT FOR U (feat. Drake & Tems)",
-          "artist": "Future",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Best I Ever Had",
-          "artist": "Drake",
+          "name": "In A Minute",
+          "artist": "Lil Baby",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -15864,7 +15941,105 @@
           ]
         },
         {
+          "name": "Best I Ever Had",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
           "name": "LIKE ME (feat. 42 Dugg & Lil Baby)",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "WAIT FOR U (feat. Drake & Tems)",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Been By Now",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Housewife",
+          "artist": "Tate McRae",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "March Madness",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Wants and Needs (feat. Lil Baby)",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Man I Need",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Last Thing You Need",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Marvins Room",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Frozen",
+          "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Power Trip (feat. Miguel)",
+          "artist": "J. Cole",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "I'M DAT N***A",
+          "artist": "Future",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Knife Talk (feat. 21 Savage & Project Pat)",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Stick Talk",
           "artist": "Future",
           "genres": [
             "Hip-Hop/Rap"
@@ -15878,59 +16053,17 @@
           ]
         },
         {
-          "name": "Marvins Room",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Wants and Needs (feat. Lil Baby)",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Housewife",
-          "artist": "Tate McRae",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Power Trip (feat. Miguel)",
-          "artist": "J. Cole",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Frozen",
+          "name": "Dead Fresh",
           "artist": "Lil Baby",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "March Madness",
-          "artist": "Future",
+          "name": "Kacey Talk",
+          "artist": "YoungBoy Never Broke Again",
           "genres": [
             "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "A Couple Minutes",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
           ]
         },
         {
@@ -15941,29 +16074,22 @@
           ]
         },
         {
-          "name": "Knife Talk (feat. 21 Savage & Project Pat)",
-          "artist": "Drake",
+          "name": "Right On",
+          "artist": "Lil Baby",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "I'M DAT N***A",
-          "artist": "Future",
+          "name": "Sum 2 Prove",
+          "artist": "Lil Baby",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "I Can't Love You Anymore",
-          "artist": "Ella Langley & Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "deja vu",
-          "artist": "Olivia Rodrigo",
+          "name": "Nicole Kidman",
+          "artist": "ADÉLA",
           "genres": [
             "Pop"
           ]
@@ -15976,80 +16102,17 @@
           ]
         },
         {
-          "name": "Man I Need",
-          "artist": "Olivia Dean",
+          "name": "No Flockin",
+          "artist": "Kodak Black",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
-          ]
-        },
-        {
-          "name": "Kacey Talk",
-          "artist": "YoungBoy Never Broke Again",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "I'm The Problem",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Stick Talk",
-          "artist": "Future",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Wicked Games",
-          "artist": "The Weeknd",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Girls Need Love",
-          "artist": "Summer Walker",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Sum 2 Prove",
-          "artist": "Lil Baby",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Right On",
-          "artist": "Lil Baby",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Snooze",
-          "artist": "SZA",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Money In The Grave (feat. Rick Ross)",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         },
         {
@@ -16060,22 +16123,86 @@
           ]
         },
         {
-          "name": "Don't We",
+          "name": "Money In The Grave (feat. Rick Ross)",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "A Couple Minutes",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "I Can't Love You Anymore",
+          "artist": "Ella Langley & Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Girls Need Love",
+          "artist": "Summer Walker",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Now Who",
+          "artist": "YoungBoy Never Broke Again",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Solar Eclipse",
+          "artist": "Drake & Don Toliver",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Boston",
+          "artist": "STELLA LEFTY",
+          "genres": [
+            "Country",
+            "Pop"
+          ]
+        },
+        {
+          "name": "I'm The Problem",
           "artist": "Morgan Wallen",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "No Flockin",
-          "artist": "Kodak Black",
+          "name": "Snooze",
+          "artist": "SZA",
           "genres": [
-            "Hip-Hop/Rap"
+            "R&B/Soul"
           ]
         },
         {
-          "name": "Now Who",
-          "artist": "YoungBoy Never Broke Again",
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "So Good (feat. Kendrick Lamar)",
+          "artist": "Jhené Aiko",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Leave You Alone (feat. Ne-Yo)",
+          "artist": "Jeezy",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -16088,17 +16215,80 @@
           ]
         },
         {
-          "name": "Solar Eclipse",
-          "artist": "Drake & Don Toliver",
+          "name": "deja vu",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Wicked Games",
+          "artist": "The Weeknd",
           "genres": [
             "R&B/Soul"
           ]
         },
         {
-          "name": "Nicole Kidman",
-          "artist": "ADÉLA",
+          "name": "Vette Motors",
+          "artist": "YoungBoy Never Broke Again",
           "genres": [
-            "Pop"
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "E85",
+          "artist": "Don Toliver",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Low Down",
+          "artist": "Lil Baby",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "I Had Some Help (feat. Morgan Wallen)",
+          "artist": "Post Malone",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Lies (feat. Lana Del Rey)",
+          "artist": "Zach Bryan & Lana Del Rey",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Passionfruit",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Controlla",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Yonaguni",
+          "artist": "Bad Bunny",
+          "genres": [
+            "Latin"
+          ]
+        },
+        {
+          "name": "Don't We",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
           ]
         },
         {
@@ -16109,13 +16299,6 @@
           ]
         },
         {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "Broken Clocks",
           "artist": "SZA",
           "genres": [
@@ -16123,25 +16306,45 @@
           ]
         },
         {
-          "name": "Dead Fresh",
-          "artist": "Lil Baby",
+          "name": "Like That",
+          "artist": "Future, Metro Boomin & Kendrick Lamar",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
           "genres": [
-            "Country",
             "Pop"
           ]
         },
         {
-          "name": "So Good (feat. Kendrick Lamar)",
-          "artist": "Jhené Aiko",
+          "name": "Not Like Us",
+          "artist": "Kendrick Lamar",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "How It Feels",
+          "artist": "Lil Baby & Lil Durk",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Quebec",
+          "artist": "Drake",
           "genres": [
             "R&B/Soul"
+          ]
+        },
+        {
+          "name": "hate that i made you love me",
+          "artist": "Ariana Grande",
+          "genres": [
+            "Pop"
           ]
         },
         {
@@ -16152,14 +16355,7 @@
           ]
         },
         {
-          "name": "Leave You Alone (feat. Ne-Yo)",
-          "artist": "Jeezy",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Passionfruit",
+          "name": "Nice For What",
           "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
@@ -16173,17 +16369,17 @@
           ]
         },
         {
-          "name": "Wasted On You",
-          "artist": "Morgan Wallen",
+          "name": "LUV DAT.",
+          "artist": "YFN Lucci, Belly Gang Kushington & Breskii",
           "genres": [
-            "Country"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Low Down",
-          "artist": "Lil Baby",
+          "name": "I Just Might",
+          "artist": "Bruno Mars",
           "genres": [
-            "Hip-Hop/Rap"
+            "Pop"
           ]
         },
         {
@@ -16194,45 +16390,24 @@
           ]
         },
         {
-          "name": "Just In Case",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Vette Motors",
-          "artist": "YoungBoy Never Broke Again",
+          "name": "712PM",
+          "artist": "Future",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "How It Feels",
-          "artist": "Lil Baby & Lil Durk",
+          "name": "Marlboro Rojo",
+          "artist": "Fuerza Regida",
           "genres": [
-            "Hip-Hop/Rap"
+            "Latin"
           ]
         },
         {
-          "name": "Like That",
-          "artist": "Future, Metro Boomin & Kendrick Lamar",
+          "name": "Espresso",
+          "artist": "Sabrina Carpenter",
           "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Controlla",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Thinkin’ Bout Me",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
+            "Pop"
           ]
         },
         {
@@ -16244,70 +16419,14 @@
           ]
         },
         {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "E85",
-          "artist": "Don Toliver",
+          "name": "Love Me (feat. Drake & Future)",
+          "artist": "Lil Wayne",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Cowgirls (feat. ERNEST)",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "I Had Some Help (feat. Morgan Wallen)",
-          "artist": "Post Malone",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Not Like Us",
-          "artist": "Kendrick Lamar",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Yonaguni",
-          "artist": "Bad Bunny",
-          "genres": [
-            "Latin"
-          ]
-        },
-        {
-          "name": "Body",
-          "artist": "Summer Walker",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "What I Want",
-          "artist": "Morgan Wallen & Tate McRae",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Quebec",
-          "artist": "Drake",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Exit",
+          "name": "Valuable Pain",
           "artist": "YoungBoy Never Broke Again",
           "genres": [
             "Hip-Hop/Rap"
@@ -16321,17 +16440,45 @@
           ]
         },
         {
-          "name": "712PM",
-          "artist": "Future",
+          "name": "Wasted On You",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Body",
+          "artist": "Summer Walker",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "A Bar Song (Tipsy)",
+          "artist": "Shaboozey",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "WTF GOIN",
+          "artist": "Belly Gang Kushington & 21 Savage",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Valuable Pain",
-          "artist": "YoungBoy Never Broke Again",
+          "name": "Shabang",
+          "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Just In Case",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
           ]
         },
         {
@@ -16342,59 +16489,24 @@
           ]
         },
         {
-          "name": "goosebumps",
-          "artist": "Travis Scott",
+          "name": "In My Feelings",
+          "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Good Days",
-          "artist": "SZA",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Poetic Justice (feat. Drake)",
-          "artist": "Kendrick Lamar",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "SOMEBODY LOVES ME",
-          "artist": "PARTYNEXTDOOR & Drake",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Love Galore (feat. Travis Scott)",
-          "artist": "SZA",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Be By You",
-          "artist": "Luke Combs",
+          "name": "Thinkin’ Bout Me",
+          "artist": "Morgan Wallen",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Great Expectation",
-          "artist": "SIENNA SPIRO",
+          "name": "I’m Spent",
+          "artist": "Drake & Loe Shimmy",
           "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "In My Feelings",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
+            "R&B/Soul"
           ]
         },
         {
@@ -16412,64 +16524,10 @@
           ]
         },
         {
-          "name": "Tennessee Whiskey",
-          "artist": "Chris Stapleton",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "2 MUCH $ (feat. THE-DREAM)",
-          "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "I’m Spent",
-          "artist": "Drake & Loe Shimmy",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Something in the Orange",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Loving Life Again",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Cinderella (feat. Ty Dolla $ign)",
-          "artist": "Mac Miller",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "You Proof",
+          "name": "Cowgirls (feat. ERNEST)",
           "artist": "Morgan Wallen",
           "genres": [
             "Country"
-          ]
-        },
-        {
-          "name": "Remain (Sleep)",
-          "artist": "Miroa",
-          "genres": []
-        },
-        {
-          "name": "Nice For What",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
           ]
         },
         {
@@ -16480,15 +16538,64 @@
           ]
         },
         {
-          "name": "Money Trees (feat. Jay Rock)",
+          "name": "SOMEBODY LOVES ME",
+          "artist": "PARTYNEXTDOOR & Drake",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Lollipop (feat. Static Major)",
+          "artist": "Lil Wayne",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "2 MUCH $ (feat. THE-DREAM)",
+          "artist": "Don Toliver",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Wild Thoughts (feat. Rihanna & Bryson Tiller)",
+          "artist": "DJ Khaled",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "goosebumps",
+          "artist": "Travis Scott",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Digits",
+          "artist": "Young Thug",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Tennessee Whiskey",
+          "artist": "Chris Stapleton",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Poetic Justice (feat. Drake)",
           "artist": "Kendrick Lamar",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "HIGHEST IN THE ROOM",
-          "artist": "Travis Scott",
+          "name": "Nonstop",
+          "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
           ]
@@ -17222,18 +17329,11 @@
       ]
     },
     "gb": {
-      "cached_at": "2026-12-31T20:35:37.246503Z",
+      "cached_at": "2027-01-01T20:54:35.475408Z",
       "songs": [
         {
           "name": "Babydoll",
           "artist": "Jamie Miller",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
           "genres": [
             "Pop"
           ]
@@ -17246,32 +17346,17 @@
           ]
         },
         {
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "Rein Me In",
           "artist": "Sam Fender & Olivia Dean",
           "genres": [
             "Alternative"
-          ]
-        },
-        {
-          "name": "Housewife",
-          "artist": "Tate McRae",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Music All Over Her Body",
-          "artist": "Finn Askew",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
-          "genres": [
-            "Alternative",
-            "Pop"
           ]
         },
         {
@@ -17290,6 +17375,42 @@
           ]
         },
         {
+          "name": "Housewife",
+          "artist": "Tate McRae",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Flower In A Hurricane",
+          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "genres": [
+            "Alternative",
+            "Pop"
+          ]
+        },
+        {
+          "name": "WHERE IS MY HUSBAND!",
+          "artist": "RAYE",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Music All Over Her Body",
+          "artist": "Finn Askew",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
           "name": "My Body Isn't Ready",
           "artist": "sombr",
           "genres": [
@@ -17304,13 +17425,6 @@
           ]
         },
         {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "The Sun Will Never Settle",
           "artist": "Kingfishr",
           "genres": [
@@ -17318,15 +17432,23 @@
           ]
         },
         {
-          "name": "the cure",
+          "name": "stupid song",
           "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "WHERE IS MY HUSBAND!",
-          "artist": "RAYE",
+          "name": "Billie Jean",
+          "artist": "Michael Jackson",
+          "genres": [
+            "Pop",
+            "Rock"
+          ]
+        },
+        {
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
           ]
@@ -17340,16 +17462,35 @@
           ]
         },
         {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
+          "name": "I Wanna Dance with Somebody (Who Loves Me)",
+          "artist": "Whitney Houston",
           "genres": [
-            "Rock"
+            "R&B/Soul",
+            "Rock",
+            "Pop",
+            "Dance"
+          ]
+        },
+        {
+          "name": "Espresso",
+          "artist": "Sabrina Carpenter",
+          "genres": [
+            "Pop"
           ]
         },
         {
           "name": "Ordinary",
           "artist": "Alex Warren",
           "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Wonderwall (Remastered)",
+          "artist": "Oasis",
+          "genres": [
+            "Alternative",
+            "Rock",
             "Pop"
           ]
         },
@@ -17361,36 +17502,16 @@
           ]
         },
         {
-          "name": "Homewrecker",
-          "artist": "sombr",
+          "name": "APT.",
+          "artist": "ROSÉ & Bruno Mars",
           "genres": [
-            "Pop"
+            "Pop",
+            "K-Pop"
           ]
         },
         {
-          "name": "Raindance",
-          "artist": "Dave & Tems",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Nicole Kidman",
-          "artist": "ADÉLA",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Run Away With Me",
-          "artist": "Carly Rae Jepsen",
+          "name": "brand new chanel$",
+          "artist": "Slayyyter",
           "genres": [
             "Pop"
           ]
@@ -17403,19 +17524,127 @@
           ]
         },
         {
-          "name": "Billie Jean",
-          "artist": "Michael Jackson",
+          "name": "Don't Stop Believin' (2024 Remaster)",
+          "artist": "Journey",
           "genres": [
-            "Pop",
+            "Rock",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Nicole Kidman",
+          "artist": "ADÉLA",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "One Kiss",
+          "artist": "Calvin Harris, Dua Lipa",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
+          "name": "Raindance",
+          "artist": "Dave & Tems",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "New Religion",
+          "artist": "Bebe Rexha & Faithless",
+          "genres": [
+            "Dance",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Homewrecker",
+          "artist": "sombr",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Run Away With Me",
+          "artist": "Carly Rae Jepsen",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Dreams",
+          "artist": "Fleetwood Mac",
+          "genres": [
+            "Rock",
+            "Blues",
+            "Pop"
+          ]
+        },
+        {
+          "name": "hate that i made you love me",
+          "artist": "Ariana Grande",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Levitating",
+          "artist": "Dua Lipa",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Lies (feat. Lana Del Rey)",
+          "artist": "Zach Bryan & Lana Del Rey",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "White Noise For Babies",
+          "artist": "White Noise",
+          "genres": [
             "Rock"
           ]
         },
         {
-          "name": "Wonderwall (Remastered)",
-          "artist": "Oasis",
+          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
+          "artist": "Don Toliver",
           "genres": [
-            "Alternative",
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Iris",
+          "artist": "The Goo Goo Dolls",
+          "genres": [
             "Rock",
+            "Pop",
+            "Alternative"
+          ]
+        },
+        {
+          "name": "A Bar Song (Tipsy)",
+          "artist": "Shaboozey",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Lush Life",
+          "artist": "Zara Larsson",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Beautiful Things",
+          "artist": "Benson Boone",
+          "genres": [
             "Pop"
           ]
         },
@@ -17434,6 +17663,20 @@
           ]
         },
         {
+          "name": "Midnight Sun",
+          "artist": "Zara Larsson",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Talk To You (feat. 54 Ultra)",
+          "artist": "ANOTR",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
           "name": "Do I Wanna Know?",
           "artist": "Arctic Monkeys",
           "genres": [
@@ -17442,32 +17685,56 @@
           ]
         },
         {
-          "name": "brand new chanel$",
-          "artist": "Slayyyter",
+          "name": "Perfect",
+          "artist": "Ed Sheeran",
           "genres": [
+            "Pop",
+            "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "Golden",
+          "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
+          "genres": [
+            "K-Pop",
             "Pop"
           ]
         },
         {
-          "name": "Iris",
-          "artist": "The Goo Goo Dolls",
+          "name": "Shape of You",
+          "artist": "Ed Sheeran",
           "genres": [
-            "Rock",
             "Pop",
+            "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "No Scrubs",
+          "artist": "TLC",
+          "genres": [
+            "R&B/Soul",
+            "Hip-Hop/Rap",
+            "Dance",
+            "Electronic"
+          ]
+        },
+        {
+          "name": "12 to 12",
+          "artist": "sombr",
+          "genres": [
             "Alternative"
           ]
         },
         {
-          "name": "New Religion",
-          "artist": "Bebe Rexha & Faithless",
+          "name": "I Just Might",
+          "artist": "Bruno Mars",
           "genres": [
-            "Dance",
             "Pop"
           ]
         },
         {
-          "name": "The End Of The World (From “Avengers: Doomsday”)",
-          "artist": "SIENNA SPIRO",
+          "name": "New Rules",
+          "artist": "Dua Lipa",
           "genres": [
             "Pop"
           ]
@@ -17480,13 +17747,6 @@
           ]
         },
         {
-          "name": "hate that i made you love me",
-          "artist": "Ariana Grande",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "The Fate of Ophelia",
           "artist": "Taylor Swift",
           "genres": [
@@ -17494,90 +17754,24 @@
           ]
         },
         {
-          "name": "deja vu",
-          "artist": "Olivia Rodrigo",
+          "name": "Dai Dai",
+          "artist": "Shakira & Burna Boy",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Perfect",
-          "artist": "Ed Sheeran",
+          "name": "I'm Still Standing",
+          "artist": "Elton John",
           "genres": [
-            "Pop",
-            "Singer/Songwriter"
+            "Pop"
           ]
         },
         {
-          "name": "Dreams",
+          "name": "The Chain",
           "artist": "Fleetwood Mac",
           "genres": [
             "Rock",
-            "Blues",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Golden",
-          "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
-          "genres": [
-            "K-Pop",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Espresso",
-          "artist": "Sabrina Carpenter",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "12 to 12",
-          "artist": "sombr",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Die On This Hill",
-          "artist": "SIENNA SPIRO",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Lush Life",
-          "artist": "Zara Larsson",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Willing and Able",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "VOGUE (feat. Tame Impala & FKA twigs)",
-          "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "iloveitiloveitiloveit",
-          "artist": "Bella Kay",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Beautiful Things",
-          "artist": "Benson Boone",
-          "genres": [
             "Pop"
           ]
         },
@@ -17590,7 +17784,122 @@
           ]
         },
         {
-          "name": "Coming Up Roses",
+          "name": "No Broke Boys",
+          "artist": "Disco Lines & Tinashe",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
+          "name": "Valerie (feat. Amy Winehouse)",
+          "artist": "Mark Ronson featuring Amy Winehouse",
+          "genres": [
+            "Pop",
+            "R&B/Soul",
+            "Dance",
+            "Hip-Hop/Rap",
+            "Rock",
+            "Jazz",
+            "Electronic"
+          ]
+        },
+        {
+          "name": "Remain (Sleep)",
+          "artist": "Miroa",
+          "genres": []
+        },
+        {
+          "name": "Beauty and a Beat (feat. Nicki Minaj)",
+          "artist": "Justin Bieber",
+          "genres": [
+            "Pop",
+            "Rock",
+            "Dance"
+          ]
+        },
+        {
+          "name": "Janice STFU",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "A Little Respect (2009 Remaster)",
+          "artist": "Erasure",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Don't Look Back in Anger (Remastered)",
+          "artist": "Oasis",
+          "genres": [
+            "Alternative",
+            "Rock",
+            "Pop"
+          ]
+        },
+        {
+          "name": "deja vu",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Sweet Child O' Mine",
+          "artist": "Guns N' Roses",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Sex on Fire",
+          "artist": "Kings of Leon",
+          "genres": [
+            "Alternative",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Stateside (with Zara Larsson)",
+          "artist": "PinkPantheress",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "American Girls",
+          "artist": "Harry Styles",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Just Keep Watching",
+          "artist": "Tate McRae",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "The End Of The World (From “Avengers: Doomsday”)",
+          "artist": "SIENNA SPIRO",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Go Your Own Way",
+          "artist": "Fleetwood Mac",
+          "genres": [
+            "Rock",
+            "Pop"
+          ]
+        },
+        {
+          "name": "As It Was",
           "artist": "Harry Styles",
           "genres": [
             "Pop"
@@ -17604,188 +17913,43 @@
           ]
         },
         {
-          "name": "Talk To You (feat. 54 Ultra)",
-          "artist": "ANOTR",
-          "genres": [
-            "Dance"
-          ]
-        },
-        {
-          "name": "Dai Dai",
-          "artist": "Shakira & Burna Boy",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "American Girls",
+          "name": "Coming Up Roses",
           "artist": "Harry Styles",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "New Rules",
-          "artist": "Dua Lipa",
+          "name": "Murder On The Dancefloor",
+          "artist": "Sophie Ellis-Bextor",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "APT.",
-          "artist": "ROSÉ & Bruno Mars",
-          "genres": [
-            "Pop",
-            "K-Pop"
-          ]
-        },
-        {
-          "name": "Into You",
-          "artist": "Ariana Grande",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Shape of You",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "Shotta's.",
-          "artist": "Season 25",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "The Chain",
-          "artist": "Fleetwood Mac",
-          "genres": [
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "White Noise For Babies",
-          "artist": "White Noise",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Janice STFU",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Midnight Sun",
-          "artist": "Zara Larsson",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "A Couple Minutes",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Beauty and a Beat (feat. Nicki Minaj)",
-          "artist": "Justin Bieber",
-          "genres": [
-            "Pop",
-            "Rock",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Ain't In LA",
-          "artist": "ADÉLA",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Babydoll",
-          "artist": "Jamie Miller & Antonio Cipriano",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Hold On, We're Going Home",
-          "artist": "Drake & Majid Jordan",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "One Kiss",
-          "artist": "Calvin Harris, Dua Lipa",
-          "genres": [
-            "Dance"
-          ]
-        },
-        {
-          "name": "Starburster",
-          "artist": "Fontaines D.C.",
+          "name": "iloveitiloveitiloveit",
+          "artist": "Bella Kay",
           "genres": [
             "Alternative"
           ]
         },
         {
-          "name": "Stick Season",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Levitating",
-          "artist": "Dua Lipa",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Go Easy",
-          "artist": "Dua Lipa",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Pure",
+          "name": "Die On This Hill",
           "artist": "SIENNA SPIRO",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Baby Steps",
-          "artist": "Olivia Dean",
+          "name": "Rocket Man (I Think It's Going to Be a Long Long Time)",
+          "artist": "Elton John",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Orbiter",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "That’s So True",
-          "artist": "Gracie Abrams",
+          "name": "Into You",
+          "artist": "Ariana Grande",
           "genres": [
             "Pop"
           ]
@@ -17799,40 +17963,32 @@
           ]
         },
         {
-          "name": "Don't Look Back in Anger (Remastered)",
-          "artist": "Oasis",
+          "name": "Dancing Queen",
+          "artist": "ABBA",
+          "genres": [
+            "Pop",
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Blinding Lights",
+          "artist": "The Weeknd",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Ain't In LA",
+          "artist": "ADÉLA",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "You've Got the Love",
+          "artist": "Florence + the Machine",
           "genres": [
             "Alternative",
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Don't Stop Believin' (2024 Remaster)",
-          "artist": "Journey",
-          "genres": [
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "A Bar Song (Tipsy)",
-          "artist": "Shaboozey",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "drop dead",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Go Your Own Way",
-          "artist": "Fleetwood Mac",
-          "genres": [
             "Rock",
             "Pop"
           ]
@@ -17847,47 +18003,37 @@
           ]
         },
         {
-          "name": "Sex on Fire",
-          "artist": "Kings of Leon",
+          "name": "Willing and Able",
+          "artist": "Noah Kahan",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Dracula (with JENNIE)",
+          "artist": "Tame Impala",
           "genres": [
             "Alternative",
-            "Rock"
-          ]
-        },
-        {
-          "name": "no tears left to cry",
-          "artist": "Ariana Grande",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "I Wanna Dance with Somebody (Who Loves Me)",
-          "artist": "Whitney Houston",
-          "genres": [
-            "R&B/Soul",
-            "Rock",
-            "Pop",
             "Dance"
           ]
         },
         {
-          "name": "Lose Control",
-          "artist": "Teddy Swims",
+          "name": "How Deep Is Your Love",
+          "artist": "Calvin Harris, Disciples",
           "genres": [
-            "Pop"
+            "Dance"
           ]
         },
         {
-          "name": "As It Was",
-          "artist": "Harry Styles",
+          "name": "Hold On, We're Going Home",
+          "artist": "Drake & Majid Jordan",
           "genres": [
-            "Pop"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "drivers license",
-          "artist": "Olivia Rodrigo",
+          "name": "Give Me Everything (feat. Ne-Yo, Afrojack & Nayer)",
+          "artist": "Pitbull",
           "genres": [
             "Pop"
           ]
@@ -17901,56 +18047,31 @@
           ]
         },
         {
-          "name": "back to friends",
-          "artist": "sombr",
+          "name": "Livin' On a Prayer",
+          "artist": "Bon Jovi",
           "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Galway Girl",
-          "artist": "Ed Sheeran",
-          "genres": [
+            "Rock",
             "Pop",
-            "Singer/Songwriter"
+            "Metal"
           ]
         },
         {
-          "name": "Sweet Child O' Mine",
-          "artist": "Guns N' Roses",
+          "name": "Baby Steps",
+          "artist": "Olivia Dean",
           "genres": [
-            "Rock"
+            "Pop"
           ]
         },
         {
-          "name": "No Broke Boys",
-          "artist": "Disco Lines & Tinashe",
+          "name": "A Couple Minutes",
+          "artist": "Olivia Dean",
           "genres": [
-            "Dance"
+            "Pop"
           ]
         },
         {
-          "name": "I Knew It, I Knew You (From \"Toy Story 5\")",
-          "artist": "Taylor Swift",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Be Her",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Remain (Sleep)",
-          "artist": "Miroa",
-          "genres": []
-        },
-        {
-          "name": "Rocket Man (I Think It's Going to Be a Long Long Time)",
-          "artist": "Elton John",
+          "name": "Pink Pony Club",
+          "artist": "Chappell Roan",
           "genres": [
             "Pop"
           ]
@@ -17958,7 +18079,7 @@
       ]
     },
     "ca": {
-      "cached_at": "2026-12-31T20:35:38.030114Z",
+      "cached_at": "2027-01-01T20:54:36.340190Z",
       "songs": [
         {
           "name": "Choosin' Texas",
@@ -17975,13 +18096,6 @@
           ]
         },
         {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
           "name": "Janice STFU",
           "artist": "Drake",
           "genres": [
@@ -17989,10 +18103,10 @@
           ]
         },
         {
-          "name": "White Noise 3 Hour Long",
-          "artist": "White Noise Therapy",
+          "name": "Lies (feat. Lana Del Rey)",
+          "artist": "Zach Bryan & Lana Del Rey",
           "genres": [
-            "Electronic"
+            "Country"
           ]
         },
         {
@@ -18001,6 +18115,13 @@
           "genres": [
             "Alternative",
             "Pop"
+          ]
+        },
+        {
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
           ]
         },
         {
@@ -18026,9 +18147,10 @@
           ]
         },
         {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
+          "name": "Boston",
+          "artist": "STELLA LEFTY",
           "genres": [
+            "Country",
             "Pop"
           ]
         },
@@ -18040,23 +18162,8 @@
           ]
         },
         {
-          "name": "the cure",
+          "name": "stupid song",
           "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
-          "genres": [
-            "Country",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Stop The Wedding!",
-          "artist": "Ashe",
           "genres": [
             "Pop"
           ]
@@ -18069,52 +18176,17 @@
           ]
         },
         {
-          "name": "Broken Window Serenade",
-          "artist": "Whiskey Myers",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Man I Need",
-          "artist": "Olivia Dean",
+          "name": "Nicole Kidman",
+          "artist": "ADÉLA",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Ordinary",
-          "artist": "Alex Warren",
+          "name": "White Noise 3 Hour Long",
+          "artist": "White Noise Therapy",
           "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "I Had Some Help (feat. Morgan Wallen)",
-          "artist": "Post Malone",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "My Body Isn't Ready",
-          "artist": "sombr",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "The Great Divide",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
+            "Electronic"
           ]
         },
         {
@@ -18125,83 +18197,37 @@
           ]
         },
         {
-          "name": "Something in the Orange",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Nicole Kidman",
-          "artist": "ADÉLA",
+          "name": "Stop The Wedding!",
+          "artist": "Ashe",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Luxury",
-          "artist": "Cheema Y & Gur Sidhu",
-          "genres": []
-        },
-        {
-          "name": "deja vu",
+          "name": "the cure",
           "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Willing and Able",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Orbiter",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Music All Over Her Body",
-          "artist": "Finn Askew",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "What I Want",
-          "artist": "Morgan Wallen & Tate McRae",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "I Can't Love You Anymore",
-          "artist": "Ella Langley & Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "So Easy (To Fall In Love)",
+          "name": "Man I Need",
           "artist": "Olivia Dean",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Take Me Back (Leave Me There)",
-          "artist": "Cody Johnson",
+          "name": "Don't Stop Believin' (2024 Remaster)",
+          "artist": "Journey",
           "genres": [
-            "Country"
+            "Rock",
+            "Pop"
           ]
         },
         {
-          "name": "Last Night",
-          "artist": "Morgan Wallen",
+          "name": "I Had Some Help (feat. Morgan Wallen)",
+          "artist": "Post Malone",
           "genres": [
             "Country"
           ]
@@ -18214,6 +18240,100 @@
           ]
         },
         {
+          "name": "Broken Window Serenade",
+          "artist": "Whiskey Myers",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Beauty and a Beat (feat. Nicki Minaj)",
+          "artist": "Justin Bieber",
+          "genres": [
+            "Pop",
+            "Rock",
+            "Dance"
+          ]
+        },
+        {
+          "name": "Ordinary",
+          "artist": "Alex Warren",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Luxury",
+          "artist": "Cheema Y & Gur Sidhu",
+          "genres": []
+        },
+        {
+          "name": "Don't Stop The Music",
+          "artist": "Rihanna",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "The Great Divide",
+          "artist": "Noah Kahan",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "So Easy (To Fall In Love)",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "No Broke Boys",
+          "artist": "Disco Lines & Tinashe",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
+          "name": "Dreams",
+          "artist": "Fleetwood Mac",
+          "genres": [
+            "Rock",
+            "Pop"
+          ]
+        },
+        {
+          "name": "Something in the Orange",
+          "artist": "Zach Bryan",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Time of Our Lives",
+          "artist": "Pitbull & Ne-Yo",
+          "genres": [
+            "Pop",
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "What I Want",
+          "artist": "Morgan Wallen & Tate McRae",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Yeah! (feat. Lil Jon & Ludacris)",
+          "artist": "USHER",
+          "genres": [
+            "R&B/Soul",
+            "Pop"
+          ]
+        },
+        {
           "name": "Tennessee Whiskey",
           "artist": "Chris Stapleton",
           "genres": [
@@ -18221,7 +18341,79 @@
           ]
         },
         {
-          "name": "Stick Season",
+          "name": "My Body Isn't Ready",
+          "artist": "sombr",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Last Night",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "I Can't Love You Anymore",
+          "artist": "Ella Langley & Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "I Gotta Feeling",
+          "artist": "Black Eyed Peas",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Take Me Back (Leave Me There)",
+          "artist": "Cody Johnson",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "deja vu",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Music All Over Her Body",
+          "artist": "Finn Askew",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Can't Feel My Face",
+          "artist": "The Weeknd",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Wonderwall (Remastered)",
+          "artist": "Oasis",
+          "genres": [
+            "Alternative",
+            "Rock",
+            "Pop"
+          ]
+        },
+        {
+          "name": "We Found Love (feat. Calvin Harris)",
+          "artist": "Rihanna",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Orbiter",
           "artist": "Noah Kahan",
           "genres": [
             "Alternative"
@@ -18235,10 +18427,10 @@
           ]
         },
         {
-          "name": "28",
-          "artist": "Zach Bryan",
+          "name": "Babydoll",
+          "artist": "Jamie Miller",
           "genres": [
-            "Country"
+            "Pop"
           ]
         },
         {
@@ -18247,11 +18439,6 @@
           "genres": [
             "Country"
           ]
-        },
-        {
-          "name": "Remain (Sleep)",
-          "artist": "Miroa",
-          "genres": []
         },
         {
           "name": "Iris",
@@ -18263,120 +18450,10 @@
           ]
         },
         {
-          "name": "Pink Skies",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Dreams",
-          "artist": "Fleetwood Mac",
-          "genres": [
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "I'm The Problem",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Babydoll",
-          "artist": "Jamie Miller",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Fast Car",
-          "artist": "Luke Combs",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Beauty and a Beat (feat. Nicki Minaj)",
-          "artist": "Justin Bieber",
-          "genres": [
-            "Pop",
-            "Rock",
-            "Dance"
-          ]
-        },
-        {
-          "name": "drop dead",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Beautiful Things",
-          "artist": "Benson Boone",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Where the Wild Things Are",
-          "artist": "Luke Combs",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Cowgirls (feat. ERNEST)",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Wonderwall (Remastered)",
-          "artist": "Oasis",
-          "genres": [
-            "Alternative",
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "God's Plan",
-          "artist": "Drake",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Just In Case",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Ain't In LA",
-          "artist": "ADÉLA",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "back to friends",
-          "artist": "sombr",
+          "name": "Stick Season",
+          "artist": "Noah Kahan",
           "genres": [
             "Alternative"
-          ]
-        },
-        {
-          "name": "Wasted On You",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
           ]
         },
         {
@@ -18387,32 +18464,23 @@
           ]
         },
         {
-          "name": "Ashke",
-          "artist": "Karan Aujla & MXRCI",
+          "name": "Sexy Bitch (feat. Akon)",
+          "artist": "David Guetta",
           "genres": [
-            "Hip-Hop/Rap",
-            "Pop"
+            "Electronic"
           ]
         },
         {
-          "name": "Patient Zero",
-          "artist": "Taylor Swift",
+          "name": "God's Plan",
+          "artist": "Drake",
           "genres": [
-            "Pop"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "The Fate of Ophelia",
-          "artist": "Taylor Swift",
+          "name": "Fast Car",
+          "artist": "Luke Combs",
           "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Revival",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Singer/Songwriter",
             "Country"
           ]
         },
@@ -18426,17 +18494,159 @@
           ]
         },
         {
-          "name": "Lose Control",
-          "artist": "Teddy Swims",
+          "name": "Willing and Able",
+          "artist": "Noah Kahan",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Ain't In LA",
+          "artist": "ADÉLA",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "hate that i made you love me",
-          "artist": "Ariana Grande",
+          "name": "Nice For What",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Promiscuous (feat. Timbaland)",
+          "artist": "Nelly Furtado",
+          "genres": [
+            "Pop",
+            "Rock",
+            "R&B/Soul",
+            "Dance"
+          ]
+        },
+        {
+          "name": "drop dead",
+          "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
+          ]
+        },
+        {
+          "name": "Can't Hold Us (feat. Ray Dalton)",
+          "artist": "Macklemore & Ryan Lewis",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Lush Life",
+          "artist": "Zara Larsson",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Temperature",
+          "artist": "Sean Paul",
+          "genres": [
+            "Pop",
+            "Hip-Hop/Rap",
+            "Reggae",
+            "Rock",
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Uptown Funk (feat. Bruno Mars)",
+          "artist": "Mark Ronson",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Party In the U.S.A.",
+          "artist": "Miley Cyrus",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Billie Jean",
+          "artist": "Michael Jackson",
+          "genres": [
+            "Pop",
+            "Rock"
+          ]
+        },
+        {
+          "name": "I'm The Problem",
+          "artist": "Morgan Wallen",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "One Kiss",
+          "artist": "Calvin Harris, Dua Lipa",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
+          "name": "In My Feelings",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "28",
+          "artist": "Zach Bryan",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Ashke",
+          "artist": "Karan Aujla & MXRCI",
+          "genres": [
+            "Hip-Hop/Rap",
+            "Pop"
+          ]
+        },
+        {
+          "name": "In da Club",
+          "artist": "50 Cent",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Beautiful Things",
+          "artist": "Benson Boone",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Pink Skies",
+          "artist": "Zach Bryan",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Wild Thoughts (feat. Rihanna & Bryson Tiller)",
+          "artist": "DJ Khaled",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "One Dance (feat. Wizkid & Kyla)",
+          "artist": "Drake",
+          "genres": [
+            "Hip-Hop/Rap"
           ]
         },
         {
@@ -18447,18 +18657,10 @@
           ]
         },
         {
-          "name": "Thinkin’ Bout Me",
-          "artist": "Morgan Wallen",
+          "name": "La ziguezon",
+          "artist": "La Bottine Souriante",
           "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Perfect",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
+            "Musique francophone"
           ]
         },
         {
@@ -18472,72 +18674,67 @@
           ]
         },
         {
-          "name": "Don't Stop Believin' (2024 Remaster)",
-          "artist": "Journey",
-          "genres": [
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Great Expectation",
-          "artist": "SIENNA SPIRO",
+          "name": "brand new chanel$",
+          "artist": "Slayyyter",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "No Broke Boys",
-          "artist": "Disco Lines & Tinashe",
+          "name": "E85",
+          "artist": "Don Toliver",
           "genres": [
-            "Dance"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Doors",
-          "artist": "Noah Kahan",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Shotta's.",
-          "artist": "Season 25",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "weren't for the wind",
-          "artist": "Ella Langley",
+          "name": "Cowgirls (feat. ERNEST)",
+          "artist": "Morgan Wallen",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Snowman",
-          "artist": "Sia",
+          "name": "Low (feat. T-Pain)",
+          "artist": "Flo Rida",
           "genres": [
-            "Holiday"
-          ]
-        },
-        {
-          "name": "That’s So True",
-          "artist": "Gracie Abrams",
-          "genres": [
+            "Hip-Hop/Rap",
             "Pop"
           ]
         },
         {
-          "name": "Sign of the Times",
-          "artist": "Harry Styles",
+          "name": "I Like It",
+          "artist": "Cardi B, Bad Bunny & J Balvin",
           "genres": [
-            "Pop"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "The End Of The World (From “Avengers: Doomsday”)",
-          "artist": "SIENNA SPIRO",
+          "name": "Sweet Child O' Mine",
+          "artist": "Guns N' Roses",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
+          "name": "Where the Wild Things Are",
+          "artist": "Luke Combs",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "You Shook Me All Night Long",
+          "artist": "AC/DC",
+          "genres": [
+            "Rock",
+            "Worldwide",
+            "Metal"
+          ]
+        },
+        {
+          "name": "The Fate of Ophelia",
+          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -18550,52 +18747,10 @@
           ]
         },
         {
-          "name": "Beautiful Crazy",
-          "artist": "Luke Combs",
+          "name": "hate that i made you love me",
+          "artist": "Ariana Grande",
           "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Jaded",
-          "artist": "Koe Wetzel & Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Oklahoma Smokeshow",
-          "artist": "Zach Bryan",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "E85",
-          "artist": "Don Toliver",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "iloveitiloveitiloveit",
-          "artist": "Bella Kay",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Don't We",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Everlong",
-          "artist": "Foo Fighters",
-          "genres": [
-            "Rock"
+            "Pop"
           ]
         },
         {
@@ -18607,91 +18762,61 @@
           ]
         },
         {
-          "name": "Do I Wanna Know?",
-          "artist": "Arctic Monkeys",
+          "name": "Unforgettable (feat. Swae Lee)",
+          "artist": "French Montana",
           "genres": [
-            "Alternative",
-            "Rock"
+            "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Creep",
-          "artist": "Radiohead",
+          "name": "Patient Zero",
+          "artist": "Taylor Swift",
           "genres": [
-            "Alternative"
+            "Pop"
           ]
         },
         {
-          "name": "I Remember Everything (feat. Kacey Musgraves)",
-          "artist": "Zach Bryan",
+          "name": "Lose Control",
+          "artist": "Teddy Swims",
           "genres": [
-            "Country"
+            "Pop"
           ]
         },
         {
-          "name": "All I Want for Christmas Is You",
-          "artist": "Mariah Carey",
+          "name": "Poker Face",
+          "artist": "Lady Gaga",
           "genres": [
-            "Holiday"
+            "Pop"
           ]
         },
         {
-          "name": "How You Remind Me",
-          "artist": "Nickelback",
+          "name": "Crazy in Love (feat. JAŸ-Z)",
+          "artist": "Beyoncé",
           "genres": [
-            "Rock",
             "Pop",
-            "Alternative",
-            "Metal"
+            "R&B/Soul",
+            "Dance"
           ]
         },
         {
-          "name": "Money In The Grave (feat. Rick Ross)",
+          "name": "Shabang",
           "artist": "Drake",
           "genres": [
             "Hip-Hop/Rap"
           ]
         },
         {
-          "name": "Wicked Games",
-          "artist": "The Weeknd",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "drivers license",
-          "artist": "Olivia Rodrigo",
+          "name": "Give Me Everything (feat. Ne-Yo, Afrojack & Nayer)",
+          "artist": "Pitbull",
           "genres": [
             "Pop"
-          ]
-        },
-        {
-          "name": "Into You",
-          "artist": "Ariana Grande",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Don't Stop The Music",
-          "artist": "Rihanna",
-          "genres": [
-            "R&B/Soul"
           ]
         }
       ]
     },
     "au": {
-      "cached_at": "2026-12-30T23:37:13.976051Z",
+      "cached_at": "2027-01-01T20:54:37.187775Z",
       "songs": [
-        {
-          "name": "Choosin' Texas",
-          "artist": "Ella Langley",
-          "genres": [
-            "Country"
-          ]
-        },
         {
           "name": "Man I Need",
           "artist": "Olivia Dean",
@@ -18700,23 +18825,15 @@
           ]
         },
         {
-          "name": "Boston",
-          "artist": "STELLA LEFTY",
+          "name": "Choosin' Texas",
+          "artist": "Ella Langley",
           "genres": [
-            "Country",
-            "Pop"
+            "Country"
           ]
         },
         {
           "name": "Babydoll",
           "artist": "Jamie Miller",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Housewife",
-          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
@@ -18736,23 +18853,16 @@
           ]
         },
         {
-          "name": "Flower In A Hurricane",
-          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "name": "Boston",
+          "artist": "STELLA LEFTY",
           "genres": [
-            "Alternative",
+            "Country",
             "Pop"
           ]
         },
         {
-          "name": "stupid song",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "the cure",
-          "artist": "Olivia Rodrigo",
+          "name": "Housewife",
+          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
@@ -18766,10 +18876,18 @@
           ]
         },
         {
-          "name": "Rein Me In",
-          "artist": "Sam Fender & Olivia Dean",
+          "name": "WHERE IS MY HUSBAND!",
+          "artist": "RAYE",
           "genres": [
-            "Alternative"
+            "Pop"
+          ]
+        },
+        {
+          "name": "Flower In A Hurricane",
+          "artist": "Justice, SZA, King Gizzard & The Lizard Wizard & Tame Impala",
+          "genres": [
+            "Alternative",
+            "Pop"
           ]
         },
         {
@@ -18780,29 +18898,15 @@
           ]
         },
         {
-          "name": "American Girls",
-          "artist": "Harry Styles",
+          "name": "Rein Me In",
+          "artist": "Sam Fender & Olivia Dean",
           "genres": [
-            "Pop"
+            "Alternative"
           ]
         },
         {
-          "name": "WHERE IS MY HUSBAND!",
-          "artist": "RAYE",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Mr. Brightside",
-          "artist": "The Killers",
-          "genres": [
-            "Rock"
-          ]
-        },
-        {
-          "name": "Patient Zero",
-          "artist": "Taylor Swift",
+          "name": "stupid song",
+          "artist": "Olivia Rodrigo",
           "genres": [
             "Pop"
           ]
@@ -18815,6 +18919,13 @@
           ]
         },
         {
+          "name": "Mr. Brightside",
+          "artist": "The Killers",
+          "genres": [
+            "Rock"
+          ]
+        },
+        {
           "name": "A Bar Song (Tipsy)",
           "artist": "Shaboozey",
           "genres": [
@@ -18822,8 +18933,44 @@
           ]
         },
         {
+          "name": "the cure",
+          "artist": "Olivia Rodrigo",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "American Girls",
+          "artist": "Harry Styles",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Dracula (with JENNIE)",
+          "artist": "Tame Impala",
+          "genres": [
+            "Alternative",
+            "Dance"
+          ]
+        },
+        {
+          "name": "Lush Life",
+          "artist": "Zara Larsson",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "Beautiful Things",
           "artist": "Benson Boone",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Patient Zero",
+          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -18836,8 +18983,16 @@
           ]
         },
         {
-          "name": "Lush Life",
-          "artist": "Zara Larsson",
+          "name": "Golden",
+          "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
+          "genres": [
+            "K-Pop",
+            "Pop"
+          ]
+        },
+        {
+          "name": "The Fate of Ophelia",
+          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -18852,21 +19007,6 @@
           ]
         },
         {
-          "name": "Shape of You",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "The Fate of Ophelia",
-          "artist": "Taylor Swift",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "Dreams",
           "artist": "Fleetwood Mac",
           "genres": [
@@ -18876,8 +19016,15 @@
           ]
         },
         {
-          "name": "Lose Control",
-          "artist": "Teddy Swims",
+          "name": "Blinding Lights",
+          "artist": "The Weeknd",
+          "genres": [
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Midnight Sun",
+          "artist": "Zara Larsson",
           "genres": [
             "Pop"
           ]
@@ -18890,73 +19037,7 @@
           ]
         },
         {
-          "name": "I Had Some Help (feat. Morgan Wallen)",
-          "artist": "Post Malone",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Nice To Each Other",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Dracula (with JENNIE)",
-          "artist": "Tame Impala",
-          "genres": [
-            "Alternative",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Blinding Lights",
-          "artist": "The Weeknd",
-          "genres": [
-            "R&B/Soul"
-          ]
-        },
-        {
-          "name": "Riptide",
-          "artist": "Vance Joy",
-          "genres": [
-            "Singer/Songwriter",
-            "Rock"
-          ]
-        },
-        {
-          "name": "Golden",
-          "artist": "HUNTR/X, EJAE, AUDREY NUNA, REI AMI & KPop Demon Hunters Cast",
-          "genres": [
-            "K-Pop",
-            "Pop"
-          ]
-        },
-        {
-          "name": "Great Expectation",
-          "artist": "SIENNA SPIRO",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Midnight Sun",
-          "artist": "Zara Larsson",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "New Rules",
-          "artist": "Dua Lipa",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Perfect",
+          "name": "Shape of You",
           "artist": "Ed Sheeran",
           "genres": [
             "Pop",
@@ -18964,8 +19045,44 @@
           ]
         },
         {
+          "name": "Lose Control",
+          "artist": "Teddy Swims",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "As It Was",
+          "artist": "Harry Styles",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "Homewrecker",
           "artist": "sombr",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "I Had Some Help (feat. Morgan Wallen)",
+          "artist": "Post Malone",
+          "genres": [
+            "Country"
+          ]
+        },
+        {
+          "name": "Billie Jean",
+          "artist": "Michael Jackson",
+          "genres": [
+            "Pop",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Nice To Each Other",
+          "artist": "Olivia Dean",
           "genres": [
             "Pop"
           ]
@@ -18978,96 +19095,6 @@
           ]
         },
         {
-          "name": "Billie Jean",
-          "artist": "Michael Jackson",
-          "genres": [
-            "Pop",
-            "Rock"
-          ]
-        },
-        {
-          "name": "Lies (feat. Lana Del Rey)",
-          "artist": "Zach Bryan & Lana Del Rey",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "Wonderwall (Remastered)",
-          "artist": "Oasis",
-          "genres": [
-            "Alternative",
-            "Rock",
-            "Pop"
-          ]
-        },
-        {
-          "name": "As It Was",
-          "artist": "Harry Styles",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Animal",
-          "artist": "KATSEYE",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "That’s So True",
-          "artist": "Gracie Abrams",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Just Keep Watching",
-          "artist": "Tate McRae",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Beauty and a Beat (feat. Nicki Minaj)",
-          "artist": "Justin Bieber",
-          "genres": [
-            "Pop",
-            "Rock",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Happier",
-          "artist": "Marshmello & Bastille",
-          "genres": [
-            "Dance"
-          ]
-        },
-        {
-          "name": "Sign of the Times",
-          "artist": "Harry Styles",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Castle on the Hill",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "hate that i made you love me",
-          "artist": "Ariana Grande",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
           "name": "FEVER DREAM",
           "artist": "Alex Warren",
           "genres": [
@@ -19075,17 +19102,31 @@
           ]
         },
         {
-          "name": "Thunderstruck",
-          "artist": "AC/DC",
+          "name": "New Rules",
+          "artist": "Dua Lipa",
           "genres": [
-            "Rock",
-            "Metal",
-            "Worldwide"
+            "Pop"
           ]
         },
         {
-          "name": "Coming Up Roses",
-          "artist": "Harry Styles",
+          "name": "Riptide",
+          "artist": "Vance Joy",
+          "genres": [
+            "Singer/Songwriter",
+            "Rock"
+          ]
+        },
+        {
+          "name": "APT.",
+          "artist": "ROSÉ & Bruno Mars",
+          "genres": [
+            "Pop",
+            "K-Pop"
+          ]
+        },
+        {
+          "name": "Great Expectation",
+          "artist": "SIENNA SPIRO",
           "genres": [
             "Pop"
           ]
@@ -19098,17 +19139,18 @@
           ]
         },
         {
-          "name": "Viva La Vida",
-          "artist": "Coldplay",
+          "name": "hate that i made you love me",
+          "artist": "Ariana Grande",
           "genres": [
-            "Alternative",
-            "Rock"
+            "Pop"
           ]
         },
         {
-          "name": "Ain't In LA",
-          "artist": "ADÉLA",
+          "name": "Wonderwall (Remastered)",
+          "artist": "Oasis",
           "genres": [
+            "Alternative",
+            "Rock",
             "Pop"
           ]
         },
@@ -19120,29 +19162,55 @@
           ]
         },
         {
-          "name": "Stick Season",
-          "artist": "Noah Kahan",
+          "name": "Beauty and a Beat (feat. Nicki Minaj)",
+          "artist": "Justin Bieber",
           "genres": [
-            "Alternative"
+            "Pop",
+            "Rock",
+            "Dance"
           ]
         },
         {
-          "name": "Into You",
-          "artist": "Ariana Grande",
+          "name": "Perfect",
+          "artist": "Ed Sheeran",
+          "genres": [
+            "Pop",
+            "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "Just Keep Watching",
+          "artist": "Tate McRae",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Something in the Orange",
-          "artist": "Zach Bryan",
+          "name": "Lies (feat. Lana Del Rey)",
+          "artist": "Zach Bryan & Lana Del Rey",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "DAISIES",
-          "artist": "Justin Bieber",
+          "name": "Stumblin' In",
+          "artist": "CYRIL",
+          "genres": [
+            "Dance"
+          ]
+        },
+        {
+          "name": "Thunderstruck",
+          "artist": "AC/DC",
+          "genres": [
+            "Rock",
+            "Metal",
+            "Worldwide"
+          ]
+        },
+        {
+          "name": "Animal",
+          "artist": "KATSEYE",
           "genres": [
             "Pop"
           ]
@@ -19155,6 +19223,43 @@
           ]
         },
         {
+          "name": "That’s So True",
+          "artist": "Gracie Abrams",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Self Aware",
+          "artist": "Temper City",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Viva La Vida",
+          "artist": "Coldplay",
+          "genres": [
+            "Alternative",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Castle on the Hill",
+          "artist": "Ed Sheeran",
+          "genres": [
+            "Pop",
+            "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "Ain't In LA",
+          "artist": "ADÉLA",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
           "name": "Opalite",
           "artist": "Taylor Swift",
           "genres": [
@@ -19162,18 +19267,17 @@
           ]
         },
         {
-          "name": "iloveitiloveitiloveit",
-          "artist": "Bella Kay",
+          "name": "Coming Up Roses",
+          "artist": "Harry Styles",
           "genres": [
-            "Alternative"
+            "Pop"
           ]
         },
         {
-          "name": "APT.",
-          "artist": "ROSÉ & Bruno Mars",
+          "name": "DAISIES",
+          "artist": "Justin Bieber",
           "genres": [
-            "Pop",
-            "K-Pop"
+            "Pop"
           ]
         },
         {
@@ -19184,8 +19288,29 @@
           ]
         },
         {
-          "name": "BIRDS OF A FEATHER",
-          "artist": "Billie Eilish",
+          "name": "Pink Pony Club",
+          "artist": "Chappell Roan",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Sign of the Times",
+          "artist": "Harry Styles",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Walking on a Dream",
+          "artist": "Empire Of The Sun",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Stick Season",
+          "artist": "Noah Kahan",
           "genres": [
             "Alternative"
           ]
@@ -19200,66 +19325,15 @@
           ]
         },
         {
-          "name": "Sex On Fire",
-          "artist": "Kings of Leon",
+          "name": "Something in the Orange",
+          "artist": "Zach Bryan",
           "genres": [
-            "Alternative",
-            "Rock"
+            "Country"
           ]
         },
         {
-          "name": "deja vu",
-          "artist": "Olivia Rodrigo",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Raindance",
-          "artist": "Dave & Tems",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Sunflower (Spider-Man: Into the Spider-Verse)",
-          "artist": "Post Malone & Swae Lee",
-          "genres": [
-            "Hip-Hop/Rap"
-          ]
-        },
-        {
-          "name": "Die With A Smile",
-          "artist": "Lady Gaga & Bruno Mars",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Pink Pony Club",
-          "artist": "Chappell Roan",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Galway Girl",
-          "artist": "Ed Sheeran",
-          "genres": [
-            "Pop",
-            "Singer/Songwriter"
-          ]
-        },
-        {
-          "name": "back to friends",
-          "artist": "sombr",
-          "genres": [
-            "Alternative"
-          ]
-        },
-        {
-          "name": "Self Aware",
-          "artist": "Temper City",
+          "name": "iloveitiloveitiloveit",
+          "artist": "Bella Kay",
           "genres": [
             "Alternative"
           ]
@@ -19273,15 +19347,53 @@
           ]
         },
         {
-          "name": "Remain (Sleep)",
-          "artist": "Miroa",
-          "genres": []
+          "name": "Sex On Fire",
+          "artist": "Kings of Leon",
+          "genres": [
+            "Alternative",
+            "Rock"
+          ]
+        },
+        {
+          "name": "Can't Hold Us (feat. Ray Dalton)",
+          "artist": "Macklemore & Ryan Lewis",
+          "genres": [
+            "Hip-Hop/Rap"
+          ]
+        },
+        {
+          "name": "Die With A Smile",
+          "artist": "Lady Gaga & Bruno Mars",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "BIRDS OF A FEATHER",
+          "artist": "Billie Eilish",
+          "genres": [
+            "Alternative"
+          ]
+        },
+        {
+          "name": "Into You",
+          "artist": "Ariana Grande",
+          "genres": [
+            "Pop"
+          ]
         },
         {
           "name": "Be Her",
           "artist": "Ella Langley",
           "genres": [
             "Country"
+          ]
+        },
+        {
+          "name": "Raindance",
+          "artist": "Dave & Tems",
+          "genres": [
+            "Hip-Hop/Rap"
           ]
         },
         {
@@ -19292,17 +19404,17 @@
           ]
         },
         {
-          "name": "Watermelon Sugar",
-          "artist": "Harry Styles",
+          "name": "I Just Might",
+          "artist": "Bruno Mars",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "Cruel Summer",
-          "artist": "Taylor Swift",
+          "name": "Sunflower (Spider-Man: Into the Spider-Verse)",
+          "artist": "Post Malone & Swae Lee",
           "genres": [
-            "Pop"
+            "Hip-Hop/Rap"
           ]
         },
         {
@@ -19314,15 +19426,15 @@
           ]
         },
         {
-          "name": "no tears left to cry",
-          "artist": "Ariana Grande",
+          "name": "Can't Feel My Face",
+          "artist": "The Weeknd",
           "genres": [
-            "Pop"
+            "R&B/Soul"
           ]
         },
         {
-          "name": "My Body Isn't Ready",
-          "artist": "sombr",
+          "name": "Cruel Summer",
+          "artist": "Taylor Swift",
           "genres": [
             "Pop"
           ]
@@ -19335,59 +19447,48 @@
           ]
         },
         {
-          "name": "Counting Stars",
-          "artist": "OneRepublic",
+          "name": "back to friends",
+          "artist": "sombr",
           "genres": [
-            "Pop",
-            "Rock"
+            "Alternative"
           ]
         },
         {
-          "name": "Baby Steps",
-          "artist": "Olivia Dean",
-          "genres": [
-            "Pop"
-          ]
-        },
-        {
-          "name": "Clean White Noise - Loopable with no fade",
-          "artist": "White Noise For Babies",
-          "genres": []
-        },
-        {
-          "name": "Last Night",
-          "artist": "Morgan Wallen",
-          "genres": [
-            "Country"
-          ]
-        },
-        {
-          "name": "A Couple Minutes",
-          "artist": "Olivia Dean",
+          "name": "expectations",
+          "artist": "Olivia Rodrigo & Chappell Roan",
           "genres": [
             "Pop"
           ]
         },
         {
-          "name": "The A Team",
+          "name": "Wake Me Up",
+          "artist": "Avicii",
+          "genres": [
+            "Dance",
+            "Electronic"
+          ]
+        },
+        {
+          "name": "Galway Girl",
           "artist": "Ed Sheeran",
           "genres": [
+            "Pop",
+            "Singer/Songwriter"
+          ]
+        },
+        {
+          "name": "Go Your Own Way",
+          "artist": "Fleetwood Mac",
+          "genres": [
+            "Rock",
             "Pop"
           ]
         },
         {
-          "name": "Dracula",
-          "artist": "Tame Impala",
+          "name": "Watermelon Sugar",
+          "artist": "Harry Styles",
           "genres": [
-            "Alternative",
-            "Dance"
-          ]
-        },
-        {
-          "name": "Everlong",
-          "artist": "Foo Fighters",
-          "genres": [
-            "Rock"
+            "Pop"
           ]
         },
         {
@@ -19398,17 +19499,55 @@
           ]
         },
         {
-          "name": "Been By Now",
+          "name": "STAY",
+          "artist": "The Kid LAROI & Justin Bieber",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Cake By The Ocean",
+          "artist": "DNCE",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Last Night",
           "artist": "Morgan Wallen",
           "genres": [
             "Country"
           ]
         },
         {
-          "name": "Stumblin' In",
-          "artist": "CYRIL",
+          "name": "DJ Got Us Fallin' in Love (feat. Pitbull)",
+          "artist": "USHER",
           "genres": [
-            "Dance"
+            "R&B/Soul"
+          ]
+        },
+        {
+          "name": "Baby Steps",
+          "artist": "Olivia Dean",
+          "genres": [
+            "Pop"
+          ]
+        },
+        {
+          "name": "Khe Sanh",
+          "artist": "Cold Chisel",
+          "genres": [
+            "Rock",
+            "Worldwide"
+          ]
+        },
+        {
+          "name": "Down Under",
+          "artist": "Men At Work",
+          "genres": [
+            "Rock",
+            "Alternative",
+            "Pop"
           ]
         }
       ]
